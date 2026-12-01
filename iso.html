@@ -579,7 +579,7 @@
 
   <script>
     // ▼ 여기에 구글 Apps Script 웹 앱 URL을 넣으면 모든 학생의 점수가 구글 시트로 자동 전송됩니다.
-    const GOOGLE_SHEET_WEBHOOK_URL = '';
+    const GOOGLE_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwKO98haTOZNd0lBkzWHauu6M3mBVcvAI7VdqL5ixbqILLaOII1WA-QQO94WgDozcD6/exec';
 
     // =========================================================
     // 1. State & Constants
@@ -981,21 +981,82 @@
       return deck;
     }
 
+    function getStudentSeed() {
+      const key = `${state.studentGrade}-${state.studentClass}-${state.studentId}-${state.studentName}`;
+      let h = 0;
+      for (let i = 0; i < key.length; i++) {
+        h = ((h << 5) - h + key.charCodeAt(i)) | 0;
+      }
+      return Math.abs(h);
+    }
+
+    function pickVariant(arr, seed, offset = 0) {
+      return arr[(seed + offset) % arr.length];
+    }
+
     function buildLeverSeteuk(correctCount, actionStats) {
+      const seed = getStudentSeed();
       const bucketOk = (actionStats.bucket_curl?.fail || 0) === 0 && (actionStats.bucket_dump?.fail || 0) === 0;
       const swingOk = (actionStats.swing_left?.fail || 0) === 0 && (actionStats.swing_right?.fail || 0) === 0;
-      const extraNote = bucketOk && swingOk
-        ? '특히 버킷 각도 유지와 선회 시 흔들림 제어 능력이 돋보임.'
-        : (bucketOk ? '버킷 조작 시 흙이 쏟아지지 않도록 각도를 유지하는 감각이 우수함.' : (swingOk ? '선회 동작에서 차체 흔들림 없이 안정적으로 방향을 전환함.' : ''));
+      const boomOk = (actionStats.boom_up?.fail || 0) === 0 && (actionStats.boom_down?.fail || 0) === 0;
+      const armOk = (actionStats.arm_out?.fail || 0) === 0 && (actionStats.arm_in?.fail || 0) === 0;
+
+      const strongParts = [];
+      if (bucketOk) strongParts.push('버킷 각도 유지');
+      if (swingOk) strongParts.push('선회 방향 제어');
+      if (boomOk) strongParts.push('붐 승강 조절');
+      if (armOk) strongParts.push('암 신축 연동');
+      const strongText = strongParts.length > 0 ? strongParts.slice(0, 2).join(' 및 ') : '기본 레버 방향';
 
       if (correctCount === 10) {
-        return 'ISO 표준 좌·우측 작업레버 체계를 완벽히 숙지하여 작업레버 조작이 매우 부드럽고 안정적임. 굴착 및 선회 과정에서 흙이 떨어지지 않도록 정밀하게 제어하였으며, 작업장치를 움직이는 동안 흔들림 없이 차분하게 작업을 실시함.';
-      } else if (correctCount >= 8) {
-        return `굴착기 작업장치 레버 조작(${correctCount}/10문항 성공)을 원활히 수행하며 전반적인 레버 전환이 부드러움. 작업 중 흙의 이탈을 줄이고 흔들림 없는 자세로 장치를 운용하려 노력하였으며, ${extraNote || '일부 오조작 방향을 스스로 교정하며 숙련도를 높임.'}`;
+        const intros = [
+          'ISO 표준 좌·우측 작업레버 체계를 빈틈없이 숙지하여',
+          '굴착기 양측 조종 레버의 작동 원리를 정확히 체득하고',
+          '작업장치별 레버 배치를 완벽하게 내면화하여',
+          '실습 평가 전 문항에서 오차 없는 판단력을 보이며',
+          '조종석 내 좌·우측 레버 전환 감각이 매우 뛰어나'
+        ];
+        const middles = [
+          '작업레버 조작이 매우 부드럽고 굴착·선회 중 흙이 떨어지지 않도록 정밀하게 제어함.',
+          '붐·암·버킷을 움직이는 내내 차체 흔들림 없이 안정적인 작업 자세를 유지함.',
+          '레버 간 전환이 매끄러워 작업 시 토사 이탈을 막고 균일한 궤적으로 장치를 운용함.',
+          '급조작 없이 일정한 속도로 작업장치를 다루어 현장 실무에 준하는 제어력을 발휘함.',
+          '선회와 굴착 동작이 자연스럽게 이어져 흙을 흘리지 않고 차분하게 작업을 완수함.'
+        ];
+        const ends = [
+          ` 특히 ${strongText}에서 높은 숙련도가 돋보임.`,
+          ' 안전성과 정밀도를 동시에 갖춘 모범적인 조종 태도를 보임.',
+          ' 반복 실습에서도 흐트러짐 없는 집중력과 일관된 작업 완성도를 보여줌.',
+          ' 장비의 부하를 줄이는 부드러운 레버 감각이 매우 인상적임.'
+        ];
+        return `${pickVariant(intros, seed, 0)} ${pickVariant(middles, seed, 1)}${pickVariant(ends, seed, 2)}`;
+      } else if (correctCount === 9) {
+        const v9 = [
+          `작업장치 조작 평가(9/10문항 성공)에서 전반적인 레버 감각이 매우 부드럽고 안정적임. ${strongText}을 중심으로 흙이 쏟아지지 않게 제어하였으며, 한 차례의 미세한 오차를 즉시 인지하고 보완함.`,
+          `ISO 표준 레버 조작(9/10문항 성공)을 능숙하게 수행하며 작업 중 장비 흔들림을 효과적으로 억제함. 특히 ${strongText}이 뛰어나 토사 유지 능력이 우수하며 안정적인 실기 역량을 입증함.`,
+          `좌·우측 레버의 역할을 명확히 구분해(9/10문항 성공) 작업장치를 흔들림 없이 차분하게 운용함. ${strongText}을 안정적으로 처리하며 높은 완성도로 과제를 마무리함.`
+        ];
+        return pickVariant(v9, seed, 0);
+      } else if (correctCount === 8) {
+        const v8 = [
+          `굴착기 작업장치 레버 조작(8/10문항 성공)을 원활히 수행하며 레버 전환이 비교적 부드러움. 작업 중 흙의 이탈을 줄이고 흔들림 없는 자세를 유지하려 노력하였으며, ${strongText}에서 안정감을 보임.`,
+          `양측 조종 레버의 기능(8/10문항 성공)을 잘 이해하여 굴착·선회 시 장비 충격을 최소화함. ${strongText}을 중심으로 정확한 조작을 이어갔으며, 혼동하기 쉬운 방향을 스스로 교정하며 숙련도를 높임.`,
+          `작업장치 제어 평가(8/10문항 성공)에서 차분한 태도로 레버를 다루어 작업 중 흙이 떨어지는 실수를 줄임. ${strongText} 영역이 우수하며 실전 작업에 필요한 기본기를 탄탄히 다짐.`
+        ];
+        return pickVariant(v8, seed, 1);
       } else if (correctCount >= 6) {
-        return `굴착기 작업장치(붐·암·버킷·선회)의 기본 조작 방향(${correctCount}/10문항 성공)을 이해하고 단계별 작업에 적용함. 레버 전환 시 발생하는 미세한 흔들림을 줄이고 흙을 안정적으로 유지하는 연습을 통해 조작 정밀도를 점진적으로 향상시킴.`;
+        const v67 = [
+          `굴착기 작업장치의 기본 조작 방향(${correctCount}/10문항 성공)을 이해하고 단계별 실습에 적용함. 레버 전환 시 발생하는 미세한 흔들림을 줄이고 ${strongText}을 안정적으로 유지하는 연습을 통해 정밀도를 높여감.`,
+          `붐·암·버킷·선회 레버의 역할을 파악하고(${correctCount}/10문항 성공) 과제를 수행함. 급격한 레버 조작으로 흙이 이탈하지 않도록 속도를 조절하며 ${strongText}을 중심으로 조종 감각을 점진적으로 향상시킴.`,
+          `좌·우측 레버의 조작 체계를 익히며(${correctCount}/10문항 성공) 흔들림 없는 작업 자세를 연습함. 헷갈리는 방향은 피드백을 바탕으로 교정하고, ${strongText}의 정확도를 꾸준히 끌어올림.`
+        ];
+        return pickVariant(v67, seed, 2);
       } else {
-        return `굴착기 작업장치 조작 평가(${correctCount}/10문항 성공)에 참여하여 좌·우측 레버별 작동 원리를 탐색함. 급격한 레버 조작으로 인한 장비 흔들림과 흙 이탈을 줄이기 위해 반복 훈련을 실시하며 기초 조종 감각을 보완함.`;
+        const vLow = [
+          `굴착기 작업장치 조작 평가(${correctCount}/10문항 성공)에 참여하여 좌·우측 레버별 작동 원리를 탐색함. 급격한 레버 조작으로 인한 장비 흔들림과 흙 이탈을 줄이기 위해 반복 훈련을 실시하며 기초 조종 감각을 보완함.`,
+          `작업장치 레버 방향 익히기(${correctCount}/10문항 성공)에 성실히 임하며 기초 조작 체계를 다짐. 선회와 굴착 시 작업장치가 흔들리지 않도록 천천히 레버를 다루는 연습을 지속하며 적응력을 높여감.`
+        ];
+        return pickVariant(vLow, seed, 3);
       }
     }
 
@@ -2412,20 +2473,41 @@
     }
 
     function buildPrecheckSeteuk(score, itemRes, quizCorrect) {
+      const seed = getStudentSeed();
       const cleanSetup = itemRes.mode === '성공' && itemRes.console === '성공' && itemRes.safety === '성공' && itemRes.rpm === '성공';
       const strengths = [];
       if (itemRes.mode === '성공') strengths.push('작업·주행 모드(P→W) 전환');
-      if (itemRes.console === '성공' && itemRes.safety === '성공') strengths.push('콘솔박스 및 안전차단레버 유압 통제 절차');
-      if (itemRes.rpm === '성공') strengths.push('권장 RPM(4~5단) 정밀 설정');
-      if (quizCorrect === 3) strengths.push('이석·대기·고출력 상황에서의 안전 판단력');
+      if (itemRes.console === '성공' && itemRes.safety === '성공') strengths.push('콘솔박스·안전차단레버 유압 통제');
+      if (itemRes.rpm === '성공') strengths.push('실습 권장 RPM(4~5단) 설정');
+      if (quizCorrect === 3) strengths.push('비상·이석 상황 안전 판단력');
 
-      const sText = strengths.length > 0 ? strengths.join(', ') : '굴착기 작업 전 기본 안전 절차';
-      if (score >= 90 && cleanSetup) {
-        return `굴착기 시동 후 작업 전 필수 확인 절차(모드 P→W, 콘솔박스 내림, 안전차단레버 해제, RPM 4~5단 설정)를 오류 없이 정확한 순서로 수행함. 특히 ${sText}에 강점을 보이며 안전 수칙을 철저히 준수하는 태도가 우수함.`;
+      const sText = strengths.length > 0 ? strengths.slice(0, 2).join(' 및 ') : '작업 전 기본 안전 절차';
+
+      if (score === 100 && cleanSetup) {
+        const p100 = [
+          `굴착기 시동 후 작업 전 필수 확인 절차(모드 P→W, 콘솔박스 내림, 안전차단레버 해제, RPM 4~5단)를 한 치의 순서 오류 없이 완수함. 특히 ${sText}이 뛰어나며 현장 안전 매뉴얼을 철저히 지키는 모범적 태도를 보임.`,
+          `작업 전 안전 점검 및 셋팅 전 과정을 완벽하게 이해하고 침착하게 수행함. 유압 차단과 해제 원리를 정확히 파악하여 ${sText}에서 높은 완성도를 보였으며, 돌발 상황에서도 올바른 안전 조치를 즉각 판단함.`,
+          `장비 탑승 후 작업 개시 전까지의 준비 단계를 매뉴얼대로 정확히 실행함. ${sText}에 강점이 있으며, 조종석 이석이나 고출력(8단) 상태에서 발생할 수 있는 위험 요소를 사전에 차단하는 안전 의식이 매우 우수함.`
+        ];
+        return pickVariant(p100, seed, 0);
+      } else if (score >= 85) {
+        const p85 = [
+          `굴착기 작업 전 확인 및 셋팅 절차를 체계적으로 이해하고 안정적으로 수행함(${score}점). ${sText} 영역을 정확히 처리하였으며, 안전 수칙을 준수하며 실습에 임하는 태도가 성실함.`,
+          `모드 선택부터 안전차단레버 해제, RPM 조절에 이르는 작업 전 준비 과정을 원활히 수행함(${score}점). 특히 ${sText}이 돋보이며, 실기 전 안전 점검의 중요성을 잘 실천함.`
+        ];
+        return pickVariant(p85, seed, 1);
       } else if (score >= 70) {
-        return `굴착기 작업 전 확인 및 셋팅 과정을 전반적으로 이해하고 수행함. ${sText} 영역을 안정적으로 처리하였으며, 상황별 안전 판단 및 순서 숙달을 통해 실습 제어력을 높여감.`;
+        const p70 = [
+          `굴착기 작업 전 셋팅 과정을 전반적으로 이해하고 단계별 절차를 수행함(${score}점). ${sText} 영역에서 안정적인 모습을 보였으며, 상황별 안전 판단 연습을 통해 현장 대응력을 높여감.`,
+          `작업 전 필수 장치 조작 순서를 익히며(${score}점) 안전 점검을 실시함. ${sText}을 중심으로 기본기를 다졌으며, 오답 피드백을 통해 이석·대기 시 잠금 수칙을 보완함.`
+        ];
+        return pickVariant(p70, seed, 2);
       } else {
-        return `굴착기 작업 전 안전 셋팅 시뮬레이션에 참여하여 모드 전환, 콘솔박스 및 안전차단레버 작동 원리를 익힘. 반복 실습을 통해 작업 전 단계별 절차 인지와 안전 수칙 적용 능력을 꾸준히 보완함.`;
+        const pLow = [
+          `굴착기 작업 전 안전 셋팅 시뮬레이션에 참여하여 모드 전환, 콘솔박스 및 안전차단레버의 역할을 익힘. 반복 실습을 통해 단계별 순서 인지와 안전 수칙 적용 능력을 꾸준히 보완함.`,
+          `장비 가동 전 확인해야 할 필수 안전 장치의 작동 원리를 탐색하며 기초 절차를 연습함. 콘솔박스와 유압 차단 레버의 순서를 차근차근 복습하며 안전 습관을 형성해 나감.`
+        ];
+        return pickVariant(pLow, seed, 3);
       }
     }
 
