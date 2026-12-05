@@ -81,24 +81,27 @@
   <!-- Mode Selector Bar -->
   <div class="bg-slate-900/50 border-b border-slate-800/80 px-4 py-2.5">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2" role="tablist">
-        <span class="text-[11px] font-extrabold text-indigo-300 px-1.5">수행평가</span>
-        <button data-mode="precheck" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">
+      <div class="flex flex-wrap items-center gap-1.5" role="tablist">
+        <span class="text-[11px] font-extrabold text-indigo-300 px-1">수행평가</span>
+        <button data-mode="precheck" class="mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">
           평가1. 작업 전 셋팅
         </button>
-        <button data-mode="lever_exam" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">
+        <button data-mode="lever_exam" class="mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">
           평가2. 작업장치 조작
         </button>
         <span class="text-slate-700 hidden sm:inline">|</span>
-        <span class="text-[11px] font-extrabold text-amber-300 px-1.5">수업 연습</span>
-        <button data-mode="free" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-amber-500 text-slate-950">
-          연습1. 자유 연습
+        <span class="text-[11px] font-extrabold text-amber-300 px-1">기능사 훈련</span>
+        <button data-mode="free" class="mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-amber-500 text-slate-950">
+          1단계. 개인훈련
         </button>
-        <button data-mode="drill" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">
-          연습2. 레버 퀴즈(10문제)
+        <button data-mode="drill" class="mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">
+          2단계. 붐·암·버킷
         </button>
-        <button data-mode="challenge" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">
-          연습3. 굴착·상차
+        <button data-mode="challenge" class="mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">
+          3단계. 한삽뜨기·나르기
+        </button>
+        <button data-mode="license_exam" class="mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">
+          4단계. 기능사 실기(4회+나라시)
         </button>
       </div>
 
@@ -241,6 +244,30 @@
             <div id="pcQuizOptions" class="space-y-2.5"></div>
             <div id="pcQuizFeedback" class="hidden text-xs sm:text-sm font-bold p-3 rounded-lg border"></div>
           </div>
+        </div>
+
+        <!-- Scoop & License Exam Condition HUD (Modes 3 & 4) -->
+        <div id="scoopHud" class="hidden absolute top-3 left-3 w-[305px] bg-slate-900/92 backdrop-blur border border-slate-700 rounded-xl p-2.5 text-[11px] space-y-1.5 pointer-events-none shadow-xl z-10">
+          <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-1">
+            <span id="hudModeLabel" class="font-extrabold text-amber-400">한 삽 뜨기 체크</span>
+            <span id="hudTimer" class="font-mono font-extrabold text-emerald-300 hidden">04:00</span>
+          </div>
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-[10px]">
+              <span class="text-slate-300 font-semibold">버킷 흙량 (100% 기준 · 합격 85%↑)</span>
+              <strong id="hudSoilPct" class="text-slate-300">0%</strong>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+              <div id="hudSoilBar" class="h-full bg-amber-400 transition-all duration-100" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-x-2.5 gap-y-1 text-[10px]">
+            <div>암·버킷(180°): <strong id="hudAlign" class="text-slate-300">-</strong></div>
+            <div>스윙 붐·암(110°): <strong id="hudBoomArm" class="text-slate-300">-</strong></div>
+            <div>제한선/접촉: <strong id="hudLineStatus" class="text-emerald-400">안전 ✅</strong></div>
+            <div>상차 / 나라시: <strong id="hudDumpCount" class="text-amber-300">0/4 · 0%</strong></div>
+          </div>
+          <div id="hudTip" class="text-[10px] text-sky-300 font-semibold leading-snug">암·버킷을 180° 일자로 펴고 투스를 땅에 넣으세요.</div>
         </div>
 
         <!-- Live Active Action Overlay -->
@@ -537,6 +564,39 @@
     </div>
   </div>
 
+  <!-- License Exam Pass/Fail Modal (4단계 기능사 실기 결과) -->
+  <div id="licenseResultModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h3 id="licResBadge" class="text-xl font-extrabold text-white">기능사 실기 판정 결과</h3>
+        <button id="btnCloseLicRes" class="text-slate-400 hover:text-white text-lg cursor-pointer">✕</button>
+      </div>
+      <p id="licResSub" class="text-xs text-slate-400 mb-4">굴착기운전기능사 작업형 실기 기준</p>
+
+      <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+        <div class="bg-slate-800 rounded-xl p-3">
+          <div class="text-[11px] text-slate-400">최종 점수</div>
+          <div id="licResScore" class="text-lg font-extrabold text-amber-400">0점</div>
+        </div>
+        <div class="bg-slate-800 rounded-xl p-3">
+          <div class="text-[11px] text-slate-400">소요 시간</div>
+          <div id="licResTime" class="text-lg font-extrabold text-sky-400">0:00</div>
+        </div>
+        <div class="bg-slate-800 rounded-xl p-3">
+          <div class="text-[11px] text-slate-400">판정</div>
+          <div id="licResVerdict" class="text-lg font-extrabold text-emerald-400">합격</div>
+        </div>
+      </div>
+
+      <div id="licResChecklist" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300 space-y-1.5 mb-5 leading-relaxed"></div>
+
+      <div class="flex gap-2 justify-end">
+        <button id="btnLicResClose2" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer">닫기</button>
+        <button id="btnLicResRetry" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-extrabold text-slate-950 cursor-pointer">다시 도전하기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Joystick Settings Modal -->
   <div id="joystickModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl">
@@ -623,10 +683,25 @@
       returningToDefault: false,
       drillMistakes: {},
 
-      // Challenge mode
+      // Challenge (3단계 한삽뜨기) & License Exam (4단계 기능사 실기)
       challengeStep: 0,
       challengeRunning: false,
       truckSoil: 0,
+      targetDumps: 1,
+      scoopSoilPct: 0,
+      scoopEntryFactor: 1.0,
+      scoopArmPulled: false,
+      alignOk: false,
+      scoopStartedAligned: false,
+      narashiPct: 0,
+      narashiLastX: null,
+      examTimerSec: 240,
+      examPenalties: 0,
+      examLineHits: 0,
+      examSwingFaults: 0,
+      examScoopLog: [],
+      examFaultCooldown: 0,
+      examFinished: false,
 
       // Student & Teacher Assessment Records
       studentGrade: '',
@@ -869,7 +944,7 @@
       }
 
       // Disable diagonal (cross-axis) drift in all modes except challenge (연습3. 굴착·상차)
-      if (state.mode !== 'challenge') {
+      if (state.mode !== 'challenge' && state.mode !== 'license_exam') {
         if (Math.abs(lx) >= Math.abs(ly)) ly = 0; else lx = 0;
         if (Math.abs(rx) >= Math.abs(ry)) ry = 0; else rx = 0;
 
@@ -1200,80 +1275,352 @@
       }
     }
 
-    // Challenge Mode: 4-step dig & dump
+    // 3단계(한삽뜨기·나르기) & 4단계(기능사 실기: 4분 내 4회 굴착·하차 + 나라시)
     const CHALLENGE_STEPS = [
-      { title: '1단계: 붐을 내리고 암을 펴서 굴착 지점(노란 구역)에 버킷을 위치시키세요', hint: '우측 레버 ▲(붐 내림) + 좌측 레버 ▲(암 펴기)' },
-      { title: '2단계: 버킷을 안으로 접어 흙을 퍼담으세요!', hint: '우측 레버 ◀(버킷 접기)' },
-      { title: '3단계: 붐을 올리고 오른쪽으로 선회(+40° 이상)하여 하차 구역으로 이동하세요', hint: '우측 레버 ▼(붐 올림) + 좌측 레버 ▶(우선회)' },
-      { title: '4단계: 버킷을 바깥으로 펴서 흙을 쏟으세요!', hint: '우측 레버 ▶(버킷 펴기)' }
+      { title: '1) 암·버킷 180° 일자 정렬 후 굴착 구역 지면에 투스를 넣으세요', hint: '버킷 펴기(▶)로 암과 일자를 맞춘 뒤 붐 내림(▲)으로 땅에 삽입' },
+      { title: '2) 버킷을 접고(◀) 암을 살짝 당겨(▼) 흙을 고봉(85% 이상) 채우세요!', hint: '흙이 덜 차면 암을 조금 더 당겨 고봉으로 채워야 합격합니다' },
+      { title: '3) 붐을 올려(▼) 우측 하차 구역(+40° 이상)으로 선회하세요', hint: '붐·암 각도 약 110° 유지, 버킷이 쏟아지지 않게 수평 유지 후 우선회(▶)' },
+      { title: '4) 붐을 지면 근처까지 내린 뒤(▲) 버킷을 펴서(▶) 배토하세요!', hint: '높은 공중에서 버리면 감점! 굴착선 아래로 내린 후 버리세요' },
+      { title: '5) 마무리 나라시(평탄작업): 버킷 바닥을 지면에 대고 좌우로 고르게 훑으세요!', hint: '버킷 바닥을 수평으로 대고 암을 당기거나 밀어 100% 평탄화 후 정면 복귀' }
     ];
 
-    function startChallenge() {
+    function startChallenge(isLicenseExam = false) {
       state.challengeRunning = true;
       state.challengeStep = 0;
       state.hasSoil = false;
+      state.scoopSoilPct = 0;
+      state.scoopEntryFactor = 1.0;
+      state.scoopArmPulled = false;
+      state.scoopStartedAligned = false;
+      state.narashiPct = 0;
+      state.narashiLastX = null;
+      state.truckSoil = 0;
+      state.targetDumps = isLicenseExam ? 4 : 1;
+      state.examTimerSec = 240; // 4분(240초) 실기 기준
+      state.examPenalties = 0;
+      state.examLineHits = 0;
+      state.examSwingFaults = 0;
+      state.examScoopLog = [];
+      state.examFaultCooldown = 0;
+      state.examFinished = false;
       state.swing = 0;
       state.boom = 42;
       state.arm = -68;
       state.bucket = -35;
       updateChallengeUI();
+      updateScoopHud();
     }
 
     function updateChallengeUI() {
       if (!state.challengeRunning) return;
       const step = CHALLENGE_STEPS[state.challengeStep];
-      document.getElementById('missionProgress').textContent = `문항 ${state.challengeStep + 1}번 / 4`;
+      const totalSteps = state.mode === 'license_exam' ? 5 : 4;
+      document.getElementById('missionProgress').textContent = state.mode === 'license_exam'
+        ? `배토 ${state.truckSoil}/4회 · 단계 ${state.challengeStep + 1}/${totalSteps}`
+        : `한삽뜨기 연습 · 단계 ${state.challengeStep + 1}/4`;
       document.getElementById('missionTitle').textContent = step.title;
-      document.getElementById('missionFeedback').textContent = `시험 모드 진행 중 · 현재 총점: ${state.score}점 (완료 후 [평가 완료·저장]을 누르세요)`;
+      document.getElementById('missionFeedback').textContent = step.hint;
     }
 
-    function processChallenge(bucketPos) {
-      if (!state.challengeRunning) return;
+    function updateScoopHud() {
+      const hud = document.getElementById('scoopHud');
+      const isScoopMode = state.mode === 'challenge' || state.mode === 'license_exam';
+      hud.classList.toggle('hidden', !isScoopMode);
+      if (!isScoopMode) return;
+
+      document.getElementById('hudModeLabel').textContent = state.mode === 'license_exam'
+        ? '기능사 실기 (4분 제한)'
+        : '한 삽 뜨기 조건 체크';
+      const timerEl = document.getElementById('hudTimer');
+      timerEl.classList.toggle('hidden', state.mode !== 'license_exam');
+      const mm = String(Math.floor(Math.max(0, state.examTimerSec) / 60)).padStart(2, '0');
+      const ss = String(Math.floor(Math.max(0, state.examTimerSec) % 60)).padStart(2, '0');
+      timerEl.textContent = `${mm}:${ss}`;
+      timerEl.className = state.examTimerSec <= 30
+        ? 'font-mono font-extrabold text-rose-400 animate-pulse'
+        : 'font-mono font-extrabold text-emerald-300';
+
+      const alignEl = document.getElementById('hudAlign');
+      const diff180 = Math.abs(state.bucket); // 0° = 버킷이 암과 일자(180°)
+      const isAligned = diff180 <= 22;
+      alignEl.textContent = isAligned ? '일자(180°) ✅' : `${Math.round(180 + state.bucket)}°`;
+      alignEl.className = isAligned ? 'text-emerald-400 font-bold' : 'text-amber-300';
+
+      const soilEl = document.getElementById('hudSoilPct');
+      const soilBar = document.getElementById('hudSoilBar');
+      const pct = Math.round(state.scoopSoilPct);
+      soilEl.textContent = pct >= 85 ? `${pct}% (고봉✅)` : `${pct}% / 100%`;
+      soilEl.className = pct >= 85 ? 'text-emerald-400 font-bold' : (pct > 0 ? 'text-amber-300 font-bold' : 'text-slate-400');
+      soilBar.style.width = `${pct}%`;
+      soilBar.className = pct >= 85 ? 'h-full bg-emerald-400 transition-all duration-100' : 'h-full bg-amber-400 transition-all duration-100';
+
+      const baAngle = Math.round(180 + state.arm);
+      const baOk = baAngle >= 95 && baAngle <= 125 && state.boom >= 42;
+      const baEl = document.getElementById('hudBoomArm');
+      baEl.textContent = `${baAngle}° ${baOk ? '✅' : '(110°권장)'}`;
+      baEl.className = baOk ? 'text-emerald-400 font-bold' : 'text-amber-300';
+
+      const lineEl = document.getElementById('hudLineStatus');
+      const totalFaults = state.examLineHits + state.examSwingFaults;
+      lineEl.textContent = totalFaults === 0 ? '안전 ✅' : `이탈·접촉 ${totalFaults}회 ❌`;
+      lineEl.className = totalFaults === 0 ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold';
+
+      document.getElementById('hudDumpCount').textContent = state.mode === 'license_exam'
+        ? `${state.truckSoil}/4회 · ${Math.round(state.narashiPct)}%`
+        : `${state.truckSoil}회 완료`;
+    }
+
+    function processChallenge(bucketPos, dt = 0.016) {
+      if (!state.challengeRunning || state.examFinished) return;
+
+      if (state.examFaultCooldown > 0) state.examFaultCooldown -= dt;
+
+      // Update 4-minute countdown timer & boundary/swing-pole checks in license_exam
+      if (state.mode === 'license_exam') {
+        state.examTimerSec -= dt;
+        if (state.examTimerSec <= 0) {
+          state.examTimerSec = 0;
+          finishLicenseExam(false, '제한 시간(4분) 초과');
+          return;
+        }
+
+        const limitRightX = canvas.width * 0.65 + 90;
+        const overSwing = state.swing > 95 || state.swing < -35;
+        const overReach = bucketPos.x > limitRightX && bucketPos.y >= canvas.height * 0.80 - 45;
+        if ((overSwing || overReach) && state.examFaultCooldown <= 0) {
+          state.examLineHits++;
+          state.examPenalties++;
+          state.score = Math.max(0, state.score - 20);
+          state.examFaultCooldown = 1.5;
+          sfxWrong();
+          const reason = overSwing ? `오버스윙 제한선 이탈(${Math.round(state.swing)}°)!` : '가상굴착제한선 초과!';
+          addLog(`❌ 실격/감점 주의: ${reason}`, 'bad');
+          document.getElementById('hudTip').textContent = `❌ ${reason} 구역 안쪽으로 복귀하세요!`;
+          updateScoreUI();
+        }
+
+        if (state.swing > 18 && state.swing < 38 && state.challengeStep >= 2 && state.examFaultCooldown <= 0) {
+          const baAngle = 180 + state.arm;
+          if (state.boom < 42 || baAngle < 90 || baAngle > 130) {
+            state.examSwingFaults++;
+            state.examPenalties++;
+            state.score = Math.max(0, state.score - 15);
+            state.examFaultCooldown = 1.6;
+            sfxWrong();
+            addLog(`⚠️ 선회 폴 접촉 위험! (붐 ${Math.round(state.boom)}°, 붐·암 ${Math.round(baAngle)}° → 110° & 붐 상승 필요)`, 'bad');
+            document.getElementById('hudTip').textContent = '⚠️ 선회 시 붐을 올리고(42°↑) 붐·암 각도를 110°(95~125°)로 맞춰야 선에 안 걸립니다!';
+            updateScoreUI();
+          }
+        }
+      }
+
       const s = state.challengeStep;
-      // Ground is at y = canvas.height * 0.78
       const groundY = canvas.height * 0.80;
       const digZoneX = canvas.width * 0.65;
+      const inDigZone = Math.abs(state.swing) <= 22;
+      const inDumpZone = state.swing >= 38;
+      const isAligned180 = Math.abs(state.bucket) <= 24;
+      const tipInGround = bucketPos.y >= groundY - 18;
 
       if (s === 0) {
-        if (Math.abs(state.swing) < 25 && bucketPos.y >= groundY - 32 && Math.abs(bucketPos.x - digZoneX) < 75) {
-          state.challengeStep = 1;
-          sfxStep();
-          addLog('🎯 1단계 완료: 굴착 위치 도달!', 'good');
-          updateChallengeUI();
+        // 1단계: 굴착 구역에서 암·버킷 180도 일자로 맞추고 투스를 땅에 삽입 (각도에 따라 진입 효율 차등)
+        if (inDigZone && tipInGround) {
+          const angleErr = Math.abs(state.bucket); // 0°가 완벽한 180° 일자
+          const boomArmAngle = 180 + state.arm;   // 붐-암 사이 각도 (적정 80°~135°)
+          if (angleErr <= 26) {
+            state.scoopStartedAligned = true;
+            // 진입 효율: 버킷 각도 오차(0°→1.0, 26°→0.78) * 붐-암 각도 보정
+            const bucketFactor = Math.max(0.75, 1 - angleErr / 110);
+            const boomArmFactor = (boomArmAngle >= 75 && boomArmAngle <= 135) ? 1.0 : 0.82;
+            state.scoopEntryFactor = bucketFactor * boomArmFactor;
+            state.scoopArmPulled = false;
+            state.scoopSoilPct = 0;
+            state.challengeStep = 1;
+            sfxStep();
+            addLog(`🎯 1단계 진입 완료 (각도 효율 ${Math.round(state.scoopEntryFactor * 100)}%)`, 'good');
+            document.getElementById('hudTip').textContent = '버킷을 접고(◀) 암을 살짝 당겨(▼) 고봉(85%↑)을 채우세요!';
+            updateChallengeUI();
+          } else {
+            document.getElementById('hudTip').textContent = `⚠️ 진입 각도 불량(${Math.round(180 + state.bucket)}°)! 암·버킷을 180° 일자로 펴고(▶) 넣어야 흙이 잘 퍼집니다.`;
+          }
+        } else if (inDigZone) {
+          document.getElementById('hudTip').textContent = isAligned180
+            ? '일자(180°) 정렬 완료! 붐을 내려(▲) 버킷 투스를 땅 깊숙이 넣으세요.'
+            : '버킷을 펴서(▶) 암과 180° 일자로 맞춘 뒤 지면에 넣으세요.';
+        } else {
+          document.getElementById('hudTip').textContent = '좌선회(◀)하여 정면(0° 근처) 굴착 구역으로 복귀하세요.';
         }
       } else if (s === 1) {
-        if (state.bucket <= -85 && bucketPos.y >= groundY - 45) {
-          state.hasSoil = true;
-          state.challengeStep = 2;
-          state.score += 150;
-          sfxStep();
-          addLog('🪨 2단계 완료: 흙 퍼담기 성공! (+150점)', 'good');
-          updateScoreUI();
-          updateChallengeUI();
+        // 2단계: 붐·암 각도, 삽입 깊이, 버킷 접기 + 암 당기기에 따른 차등 흙량 계산
+        if (!inDigZone || bucketPos.y < groundY - 55) {
+          if (state.scoopSoilPct < 85) {
+            document.getElementById('hudTip').textContent = `⚠️ 흙량 부족(${Math.round(state.scoopSoilPct)}%)! 지면으로 내려 암을 당겨 85% 이상 채우세요.`;
+          }
+        } else {
+          const pullingArm = state.leftY > 0.22;
+          const curlingBucket = state.rightX < -0.22;
+          if (pullingArm) state.scoopArmPulled = true;
+
+          // 깊이 보정: 지면 아래로 깊숙할수록(1.0), 겉만 스치면(0.55)
+          const depthPx = Math.max(0, bucketPos.y - (groundY - 22));
+          const depthFactor = Math.min(1.0, 0.55 + depthPx / 45);
+
+          // 붐-암 사이 각도 보정: 75°~130° 사이일 때 최대 굴착력
+          const boomArmAngle = 180 + state.arm;
+          const postureFactor = (boomArmAngle >= 75 && boomArmAngle <= 130) ? 1.0 : 0.72;
+
+          // 버킷만 접고 암을 안 당기면 최대 68%(평적 미만) 상한, 암을 당겨야 100%(고봉) 도달!
+          const rawMax = Math.round(100 * state.scoopEntryFactor * depthFactor * postureFactor);
+          const soilCap = state.scoopArmPulled ? Math.min(100, Math.max(88, rawMax)) : Math.min(68, rawMax);
+
+          if (curlingBucket || pullingArm) {
+            const fillRate = ((curlingBucket ? 38 : 0) + (pullingArm ? 52 : 0)) * state.scoopEntryFactor * postureFactor;
+            state.scoopSoilPct = Math.min(soilCap, state.scoopSoilPct + fillRate * dt);
+          }
+
+          if (!state.scoopArmPulled && state.scoopSoilPct >= 62) {
+            document.getElementById('hudTip').textContent = '흙이 부족합니다(68% 한계)! 암을 살짝 당겨(▼) 버킷 안쪽까지 고봉으로 채우세요.';
+          } else if (state.scoopSoilPct >= 85 && state.bucket <= -65) {
+            state.hasSoil = true;
+            state.challengeStep = 2;
+            state.score += 150;
+            sfxStep();
+            addLog(`🪨 한 삽 고봉(${Math.round(state.scoopSoilPct)}%) 굴착 성공! (+150점)`, 'good');
+            document.getElementById('hudTip').textContent = '붐을 올려(▼) 붐·암 약 110° 자세로 우측 하차 구역(+40°↑)으로 선회(▶)하세요.';
+            updateScoreUI();
+            updateChallengeUI();
+          }
         }
       } else if (s === 2) {
-        if (state.swing >= 40 && state.boom >= 45) {
+        // 3단계: 붐 상승(45도 이상) + 우측 하차 구역(+40도 이상)으로 선회
+        // 만약 이동 중 버킷을 너무 펴면 흙 쏟아짐 경고
+        if (state.bucket > 8 && state.hasSoil) {
+          state.hasSoil = false;
+          state.scoopSoilPct = 0;
+          state.scoopArmPulled = false;
+          state.scoopArmPulled = false;
+          state.challengeStep = 0;
+          state.examPenalties++;
+          sfxWrong();
+          addLog('⚠️ 이동 중 버킷을 펴서 흙이 쏟아졌습니다! 다시 한 삽 뜨세요.', 'bad');
+          document.getElementById('hudTip').textContent = '흙이 쏟아졌습니다! 버킷 수평을 유지하며 이동하세요.';
+          updateChallengeUI();
+          return;
+        }
+        if (inDumpZone && state.boom >= 42) {
           state.challengeStep = 3;
           sfxStep();
-          addLog('🔄 3단계 완료: 하차 구역 선회 완료!', 'good');
+          addLog('🔄 하차 구역 선회 완료! 붐을 내려서 버리세요.', 'good');
+          document.getElementById('hudTip').textContent = '붐을 아래(▲)로 충분히 내린 뒤 버킷을 펴서(▶) 흙을 버리세요!';
           updateChallengeUI();
         }
       } else if (s === 3) {
-        if (state.bucket >= 10 && state.swing >= 35) {
+        // 4단계: 굴착선 아래(지면 근처)로 붐 하강 후 버킷 펴서 배토
+        const lowEnoughToDump = bucketPos.y >= groundY - 75;
+        if (inDumpZone && state.bucket >= 10) {
+          if (!lowEnoughToDump) {
+            state.examPenalties++;
+            state.score = Math.max(0, state.score - 50);
+            sfxWrong();
+            addLog('⚠️ 감점(-50점): 공중에서 배토했습니다! 굴착선 아래까지 붐을 내려 버리세요.', 'bad');
+            document.getElementById('hudTip').textContent = '⚠️ 붐을 지면 근처까지 내린 상태에서 버킷을 펴야 감점이 없습니다!';
+          } else {
+            state.score += 200;
+            sfxCorrect();
+            addLog(`✅ ${state.truckSoil + 1}회 배토 완료! (흙량 ${Math.round(state.scoopSoilPct)}%)`, 'good');
+          }
+          state.examScoopLog.push(Math.round(state.scoopSoilPct));
           state.hasSoil = false;
+          state.scoopSoilPct = 0;
+          state.scoopArmPulled = false;
           state.truckSoil++;
-          state.score += 300;
           state.combo++;
-          sfxCorrect();
-          addLog(`🏆 상차 미션 1회 완수! (+300점 · 누적 ${state.truckSoil}회)`, 'good');
           updateScoreUI();
-          // Loop back to step 0 for continuous practice
-          state.challengeStep = 0;
-          document.getElementById('missionTitle').textContent = '🎉 상차 성공! 다시 좌선회하여 다음 흙을 파보세요!';
-          document.getElementById('missionFeedback').textContent = `누적 상차 횟수: ${state.truckSoil}회 · 좌측 레버 ◀(좌선회)로 복귀하세요.`;
+
+          if (state.mode === 'license_exam' && state.truckSoil >= 4) {
+            state.challengeStep = 4;
+            document.getElementById('hudTip').textContent = '4회 배토 완료! 이제 버킷 바닥을 지면에 대고 좌우로 훑어 나라시(평탄화)를 하세요!';
+            updateChallengeUI();
+          } else {
+            state.challengeStep = 0;
+            if (state.mode === 'challenge' || state.mode === 'license_exam') {
+              document.getElementById('missionTitle').textContent = `🎉 한 삽 뜨기·나르기 성공! (누적 ${state.truckSoil}회) 좌선회하여 반복 연습하세요.`;
+              document.getElementById('missionFeedback').textContent = '좌측 레버 ◀(좌선회)로 돌아가 다시 암·버킷 180° 정렬부터 연습할 수 있습니다.';
+            } else {
+              updateChallengeUI();
+            }
+            document.getElementById('hudTip').textContent = '좌선회(◀)로 복귀해 다음 한 삽을 준비하세요.';
+          }
+        }
+      } else if (s === 4 && state.mode === 'license_exam') {
+        // 5단계: 나라시(평탄작업) — 배토 구역(+30도 이상)에서 버킷을 지면과 수평(-35~+10도)으로 대고 훑기
+        const flatBucket = state.bucket >= -45 && state.bucket <= 15;
+        const onGround = bucketPos.y >= groundY - 26;
+        if (state.swing >= 25 && flatBucket && onGround) {
+          if (state.narashiLastX !== null) {
+            const moved = Math.abs(bucketPos.x - state.narashiLastX);
+            if (moved > 0.4) {
+              state.narashiPct = Math.min(100, state.narashiPct + moved * 0.45);
+            }
+          }
+          state.narashiLastX = bucketPos.x;
+          if (state.narashiPct >= 100) {
+            finishLicenseExam(true, '');
+          }
+        } else {
+          state.narashiLastX = null;
         }
       }
+      updateScoopHud();
     }
+
+    function finishLicenseExam(completed, failReason) {
+      state.examFinished = true;
+      const usedSec = Math.round(240 - state.examTimerSec);
+      const mm = Math.floor(usedSec / 60);
+      const ss = String(usedSec % 60).padStart(2, '0');
+
+      const allScoopsFull = state.examScoopLog.length >= 4 && state.examScoopLog.every(p => p >= 85);
+      const noLineHit = state.examLineHits === 0;
+      const finalPts = Math.max(0, (completed ? 100 : 40) - state.examLineHits * 15 - state.examSwingFaults * 10 - (allScoopsFull ? 0 : 25));
+      const passed = completed && allScoopsFull && noLineHit && finalPts >= 60;
+
+      if (passed) sfxCorrect(); else sfxWrong();
+
+      document.getElementById('licResBadge').textContent = passed ? '🎉 굴착기 운전기능사 실기 합격!' : '❌ 불합격 (보완 필요)';
+      document.getElementById('licResSub').textContent = passed
+        ? '4분 이내 4회 고봉 굴착·배토, 스윙 자세, 나라시 기준을 모두 통과했습니다.'
+        : (failReason || '제한선 이탈 또는 흙량/조작 감점으로 기준에 미달했습니다.');
+      document.getElementById('licResScore').textContent = `${finalPts}점`;
+      document.getElementById('licResTime').textContent = `${mm}:${ss}`;
+      const vEl = document.getElementById('licResVerdict');
+      vEl.textContent = passed ? '합격' : '불합격';
+      vEl.className = passed ? 'text-lg font-extrabold text-emerald-400' : 'text-lg font-extrabold text-rose-400';
+
+      const scoopText = state.examScoopLog.length > 0
+        ? state.examScoopLog.map((p, i) => `${i+1}회:${p}%`).join(', ')
+        : '미완료';
+      document.getElementById('licResChecklist').innerHTML = `
+        <div>• <strong>제한 시간 (4분):</strong> ${completed ? `통과 (${mm}분 ${ss}초)` : '초과 (실격)'}</div>
+        <div>• <strong>4회 흙량 (85%↑ 고봉):</strong> ${allScoopsFull ? '적합 ✅' : '부족 ❌'} (${scoopText})</div>
+        <div>• <strong>제한선 이탈 (가상선·오버스윙):</strong> ${state.examLineHits}회 ${noLineHit ? '✅' : '❌ (실격 사유)'}</div>
+        <div>• <strong>스윙 붐·암(110°) &amp; 폴 접촉 위험:</strong> ${state.examSwingFaults}회 ${state.examSwingFaults === 0 ? '✅' : '⚠️'}</div>
+        <div>• <strong>마무리 나라시(평탄화):</strong> ${Math.round(state.narashiPct)}% ${state.narashiPct >= 100 ? '✅' : '❌'}</div>
+      `;
+
+      document.getElementById('missionTitle').textContent = passed
+        ? `🏆 실기 합격! (${mm}분 ${ss}초 · ${finalPts}점)`
+        : `❌ 실기 불합격 (${finalPts}점) — 상세 판정표를 확인하세요.`;
+      document.getElementById('licenseResultModal').classList.remove('hidden');
+      updateScoopHud();
+    }
+
+    document.getElementById('btnCloseLicRes').addEventListener('click', () => document.getElementById('licenseResultModal').classList.add('hidden'));
+    document.getElementById('btnLicResClose2').addEventListener('click', () => document.getElementById('licenseResultModal').classList.add('hidden'));
+    document.getElementById('btnLicResRetry').addEventListener('click', () => {
+      document.getElementById('licenseResultModal').classList.add('hidden');
+      startChallenge(true);
+    });
 
     function updateScoreUI() {
       document.getElementById('scoreValue').textContent = state.score;
@@ -1335,7 +1682,7 @@
       document.getElementById('telSoil').textContent = state.hasSoil ? '버킷 상태: 흙 적재됨 🪨' : '버킷 상태: 비어 있음';
     }
 
-    function drawExcavator() {
+    function drawExcavator(dt = 0.016) {
       const w = canvas.width;
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
@@ -1354,20 +1701,67 @@
       ctx.fillStyle = '#5c4033';
       ctx.fillRect(0, groundY, w, 6);
 
-      // Challenge mode zones
-      if (state.mode === 'challenge') {
-        const digX = w * 0.65;
+      // 3단계/4단계 굴착 구역(정면) vs 배토·나라시 구역(우측 선회) 시각화
+      if (state.mode === 'challenge' || state.mode === 'license_exam') {
+        const zoneX = w * 0.65;
+        const isDumpView = state.swing >= 30;
         ctx.save();
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 4]);
-        ctx.fillRect(digX - 60, groundY - 12, 120, 22);
-        ctx.strokeRect(digX - 60, groundY - 12, 120, 22);
-        ctx.fillStyle = '#fde047';
-        ctx.font = 'bold 12px Noto Sans KR';
-        ctx.textAlign = 'center';
-        ctx.fillText('굴착 구역', digX, groundY + 26);
+        if (!isDumpView) {
+          // 굴착 구역 (흙더미)
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath();
+          ctx.moveTo(zoneX - 75, groundY);
+          ctx.quadraticCurveTo(zoneX, groundY - 34, zoneX + 75, groundY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.strokeRect(zoneX - 75, groundY - 36, 150, 42);
+          ctx.setLineDash([]);
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(zoneX + 90, groundY - 55);
+          ctx.lineTo(zoneX + 90, groundY + 8);
+          ctx.stroke();
+          ctx.fillStyle = '#f87171';
+          ctx.font = 'bold 10px Noto Sans KR';
+          ctx.textAlign = 'center';
+          ctx.fillText('제한선', zoneX + 90, groundY - 60);
+
+          ctx.fillStyle = '#fde047';
+          ctx.font = 'bold 12px Noto Sans KR';
+          ctx.textAlign = 'center';
+          ctx.fillText('🪨 굴착 구역 (한 삽 뜨기)', zoneX, groundY + 26);
+        } else {
+          // 배토·나라시 구역 (선회 후 쌓이는 흙더미 + 평탄화)
+          const pileH = Math.min(4, state.truckSoil) * 10 * (1 - (state.narashiPct / 130));
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.strokeRect(zoneX - 80, groundY - 42, 160, 46);
+          ctx.setLineDash([]);
+          if (state.truckSoil > 0) {
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath();
+            ctx.moveTo(zoneX - 70, groundY);
+            if (state.narashiPct >= 100) {
+              ctx.lineTo(zoneX - 65, groundY - 14);
+              ctx.lineTo(zoneX + 65, groundY - 14);
+            } else {
+              ctx.quadraticCurveTo(zoneX, groundY - pileH - 12, zoneX + 70, groundY);
+            }
+            ctx.lineTo(zoneX + 70, groundY);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.fillStyle = '#6ee7b7';
+          ctx.font = 'bold 12px Noto Sans KR';
+          ctx.textAlign = 'center';
+          ctx.fillText(state.challengeStep === 4 ? '📏 배토 구역 (나라시 평탄화!)' : '📦 배토·하차 구역 (붐 내려 버리기)', zoneX, groundY + 26);
+        }
         ctx.restore();
       }
 
@@ -1557,7 +1951,7 @@
       // Compute world bucket tip for challenge check
       const worldBucketX = baseX + bucketTipX * scale * swingScaleX;
       const worldBucketY = baseY - 30 * scale + bucketTipY * scale;
-      processChallenge({ x: worldBucketX, y: worldBucketY });
+      processChallenge({ x: worldBucketX, y: worldBucketY }, dt);
 
       // Top-Right Top-Down Swing View (Larger & Clearer)
       drawSwingRadar(w - 86, 86, 62);
@@ -1582,13 +1976,29 @@
       ctx.textAlign = 'center';
       ctx.fillText('위에서 본 선회', 0, r + 14);
 
-      // Target dump zone if challenge mode
-      if (state.mode === 'challenge') {
+      // Target dump zone + Red Overswing Limit Line & Pole Markers
+      if (state.mode === 'challenge' || state.mode === 'license_exam') {
         ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.arc(0, 0, r - 4, (-90 + 35) * Math.PI / 180, (-90 + 85) * Math.PI / 180);
+        ctx.arc(0, 0, r - 4, (-90 + 38) * Math.PI / 180, (-90 + 95) * Math.PI / 180);
         ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2;
+        [-35, 95].forEach(deg => {
+          const rad = (-90 + deg) * Math.PI / 180;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(rad) * (r - 2), Math.sin(rad) * (r - 2));
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = '#facc15';
+        const poleRad = (-90 + 28) * Math.PI / 180;
+        ctx.beginPath();
+        ctx.arc(Math.cos(poleRad) * (r * 0.72), Math.sin(poleRad) * (r * 0.72), 3.5, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -1640,7 +2050,7 @@
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.mode-btn').forEach(b => {
-          b.className = 'mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700';
+          b.className = 'mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700';
         });
         btn.className = 'mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-amber-500 text-slate-950';
 
@@ -1650,7 +2060,7 @@
     });
 
     document.getElementById('btnStartDrill').addEventListener('click', startDrill);
-    document.getElementById('btnStartChallenge').addEventListener('click', startChallenge);
+    document.getElementById('btnStartChallenge').addEventListener('click', () => startChallenge(state.mode === 'license_exam'));
     document.getElementById('btnRetryDrill').addEventListener('click', () => {
       document.getElementById('resultModal').classList.add('hidden');
       startDrill();
@@ -1708,9 +2118,9 @@
 
       document.querySelectorAll('.mode-btn').forEach(b => {
         if (b.dataset.mode === mode) {
-          b.className = 'mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-amber-500 text-slate-950';
+          b.className = 'mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-amber-500 text-slate-950';
         } else {
-          b.className = 'mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700';
+          b.className = 'mode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700';
         }
       });
 
@@ -1728,6 +2138,7 @@
       prog.textContent = '';
 
       document.getElementById('precheckPanel').classList.toggle('hidden', mode !== 'precheck');
+      if (mode !== 'challenge' && mode !== 'license_exam') document.getElementById('scoopHud').classList.add('hidden');
 
       syncExamHintVisibility();
 
@@ -1752,19 +2163,24 @@
         document.getElementById('missionTitle').textContent = '10문제 레버 암기 연습 (같은 동작 최대 2회 출제)';
         document.getElementById('missionFeedback').textContent = '수업 중 개별 연습용 모드입니다. 시작 버튼을 눌러 연습해 보세요.';
       } else if (mode === 'challenge') {
-        badge.textContent = '실전 미션';
+        badge.textContent = '3단계 · 한삽뜨기';
         btnChall.classList.remove('hidden');
-        btnSaveChall.classList.remove('hidden');
         state.score = 0;
         state.combo = 0;
-        state.truckSoil = 0;
         updateScoreUI();
-        startChallenge();
+        startChallenge(false);
+      } else if (mode === 'license_exam') {
+        badge.textContent = '4단계 · 기능사 실기';
+        btnChall.classList.remove('hidden');
+        state.score = 0;
+        state.combo = 0;
+        updateScoreUI();
+        startChallenge(true);
       }
     }
 
     function syncExamHintVisibility() {
-      const isExam = (state.mode === 'precheck' || state.mode === 'lever_exam' || state.mode === 'drill' || state.mode === 'challenge');
+      const isExam = (state.mode === 'precheck' || state.mode === 'lever_exam' || state.mode === 'license_exam');
       const show = !isExam && state.showLabels;
       document.querySelectorAll('.lever-lbl').forEach(el => {
         el.classList.toggle('opacity-0', !show);
@@ -2046,7 +2462,7 @@
       try { localStorage.setItem(WEBHOOK_STORAGE_KEY, u); } catch (e) {}
       const clone = document.documentElement.cloneNode(true);
       [
-        'resultModal', 'studentModal', 'teacherAuthModal', 'teacherModal',
+        'resultModal', 'licenseResultModal', 'studentModal', 'teacherAuthModal', 'teacherModal',
         'joystickModal', 'webhookBanner', 'pinChangeBanner', 'confirmClearBanner',
         'precheckPanel', 'precheckPartB'
       ].forEach(id => {
@@ -2540,13 +2956,13 @@
       updatePhysics(dt);
       updateStickVisuals();
       processDrill(dt);
-      drawExcavator();
+      drawExcavator(dt);
 
       requestAnimationFrame(loop);
     }
 
     window.onload = () => {
-      ['resultModal', 'studentModal', 'teacherAuthModal', 'teacherModal', 'joystickModal'].forEach(id => {
+      ['resultModal', 'licenseResultModal', 'studentModal', 'teacherAuthModal', 'teacherModal', 'joystickModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
