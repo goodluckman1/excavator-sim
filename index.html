@@ -30,6 +30,41 @@
     .mission-pulse {
       animation: pulseRing 1.8s infinite ease-in-out;
     }
+
+    /* Focus / Fullscreen Mode */
+    body.focus-mode header,
+    body.focus-mode #modeSelectorBar,
+    body.focus-mode #rightControlColumn {
+      display: none !important;
+    }
+    body.focus-mode main {
+      max-width: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      height: 100vh !important;
+      overflow: hidden !important;
+    }
+    body.focus-mode #leftSimColumn {
+      flex: 1 1 auto !important;
+      height: 100% !important;
+      gap: 0 !important;
+    }
+    body.focus-mode #missionCard {
+      border-radius: 0 !important;
+      border-left: 0 !important;
+      border-right: 0 !important;
+      border-top: 0 !important;
+      padding: 0.55rem 1rem !important;
+      background-color: rgba(15, 23, 42, 0.96) !important;
+    }
+    body.focus-mode #canvasWrapper {
+      border-radius: 0 !important;
+      border: 0 !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -70,6 +105,11 @@
           👁️ 레버 라벨: <span id="labelToggleState" class="text-sky-400">표시</span>
         </button>
 
+        <!-- Focus Fullscreen Toggle -->
+        <button id="btnFocusMode" class="px-3 py-1.5 rounded-lg text-xs font-bold border bg-emerald-600/20 border-emerald-500/50 text-emerald-300 hover:bg-emerald-600/35 transition cursor-pointer" title="굴착 화면만 전체화면으로 집중 (단축키: F)">
+          🖥️ 집중 전체화면 (F)
+        </button>
+
         <!-- Sound Toggle -->
         <button id="btnMute" class="px-3 py-1.5 rounded-lg text-xs font-semibold border bg-slate-800 border-slate-700 hover:border-slate-500 transition cursor-pointer">
           🔊 효과음 켜짐
@@ -79,7 +119,7 @@
   </header>
 
   <!-- Mode Selector Bar -->
-  <div class="bg-slate-900/50 border-b border-slate-800/80 px-4 py-2.5">
+  <div id="modeSelectorBar" class="bg-slate-900/50 border-b border-slate-800/80 px-4 py-2.5">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-1.5" role="tablist">
         <span class="text-[11px] font-extrabold text-indigo-300 px-1">수행평가</span>
@@ -124,7 +164,7 @@
   <!-- Main Workspace -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
     <!-- Left Column: Excavator Canvas & Mission Banner -->
-    <div class="lg:col-span-8 flex flex-col gap-3">
+    <div id="leftSimColumn" class="lg:col-span-8 flex flex-col gap-3">
       <!-- Mission / Feedback Banner -->
       <div id="missionCard" class="rounded-xl border border-slate-700/80 bg-slate-800/80 p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex-1 min-w-[220px]">
@@ -148,12 +188,23 @@
           <button id="btnRestartPrecheck" class="hidden px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm cursor-pointer transition">
             셋팅 평가 다시 풀기
           </button>
+          <button id="btnFocusResetPose" class="hidden px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold text-xs cursor-pointer transition">
+            자세 초기화
+          </button>
+          <button id="btnExitFocusMode" class="hidden px-3 py-2 rounded-lg bg-rose-600/85 hover:bg-rose-500 text-white font-extrabold text-xs cursor-pointer transition">
+            ✕ 집중모드 종료 (ESC)
+          </button>
         </div>
       </div>
 
       <!-- Canvas Container -->
       <div id="canvasWrapper" class="relative rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden shadow-2xl flex-1 min-h-[340px] sm:min-h-[420px]">
         <canvas id="simCanvas" class="w-full h-full block"></canvas>
+
+        <!-- Floating Quick Fullscreen Button on Canvas -->
+        <button id="btnCanvasFocus" class="absolute bottom-12 right-3 z-20 px-2.5 py-1.5 rounded-lg bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-emerald-300 shadow-lg backdrop-blur cursor-pointer transition">
+          🖥️ 전체화면 (F)
+        </button>
 
         <!-- Pre-Work Setup & Safety Check Interactive Panel (Mode 0) -->
         <div id="precheckPanel" class="hidden absolute inset-0 bg-slate-950 p-4 sm:p-5 overflow-y-auto flex flex-col justify-between gap-4 z-10">
@@ -287,7 +338,7 @@
     </div>
 
     <!-- Right Column: Dual Joysticks & Quick Reference -->
-    <div class="lg:col-span-4 flex flex-col gap-3">
+    <div id="rightControlColumn" class="lg:col-span-4 flex flex-col gap-3">
       <!-- Dual Joystick Panel -->
       <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 flex flex-col gap-4">
         <div class="flex items-center justify-between">
@@ -648,6 +699,7 @@
       mode: 'free', // 'free' | 'drill' | 'challenge'
       showLabels: true,
       muted: false,
+      focusMode: false,
       score: 0,
       combo: 0,
       maxCombo: 0,
@@ -810,7 +862,18 @@
     // =========================================================
     const keysDown = new Set();
     window.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
       const k = e.key.toLowerCase();
+      if (!isTyping && k === 'f') {
+        e.preventDefault();
+        toggleFocusMode();
+        return;
+      }
+      if (k === 'escape' && state.focusMode) {
+        setFocusMode(false);
+        return;
+      }
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
         e.preventDefault();
       }
@@ -1384,9 +1447,11 @@
           return;
         }
 
-        const limitRightX = canvas.width * 0.65 + 90;
+        const pxPerDeg = Math.max(6.5, canvas.width * 0.0115);
+        const digScreenX = canvas.width * 0.65 - state.swing * pxPerDeg;
+        const limitRightX = digScreenX + 90;
         const overSwing = state.swing > 95 || state.swing < -35;
-        const overReach = bucketPos.x > limitRightX && bucketPos.y >= canvas.height * 0.80 - 45;
+        const overReach = Math.abs(state.swing) <= 22 && bucketPos.x > limitRightX && bucketPos.y >= canvas.height * 0.80 - 45;
         if ((overSwing || overReach) && state.examFaultCooldown <= 0) {
           state.examLineHits++;
           state.examPenalties++;
@@ -1687,81 +1752,176 @@
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
+      const isCamTrack = (state.mode === 'challenge' || state.mode === 'license_exam');
+      const pxPerDeg = Math.max(6.5, w * 0.0115);
+      const groundY = h * 0.80;
+
       // Sky gradient
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.78);
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
       skyGrad.addColorStop(0, '#0b132b');
       skyGrad.addColorStop(1, '#1e293b');
       ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, w, h * 0.78);
+      ctx.fillRect(0, 0, w, groundY);
+
+      // Subtle parallax background hills & site poles when camera tracks swing
+      if (isCamTrack) {
+        ctx.save();
+        const hillOffset = -(state.swing * pxPerDeg * 0.35);
+        ctx.fillStyle = '#162238';
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        for (let gx = -w; gx <= w * 2.5; gx += 180) {
+          const hx = gx + (hillOffset % 360);
+          ctx.quadraticCurveTo(hx + 90, groundY - 75, hx + 180, groundY);
+        }
+        ctx.lineTo(w, groundY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Compass degree markers along horizon
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        const zoneCenterX = w * 0.65;
+        for (let deg = -60; deg <= 120; deg += 15) {
+          const mx = zoneCenterX + (deg - state.swing) * pxPerDeg;
+          if (mx < -20 || mx > w + 20) continue;
+          ctx.beginPath();
+          ctx.moveTo(mx, groundY - 12);
+          ctx.lineTo(mx, groundY);
+          ctx.stroke();
+          if (deg % 30 === 0) {
+            ctx.fillText(`${deg > 0 ? '+' : ''}${deg}°`, mx, groundY - 16);
+          }
+        }
+        ctx.restore();
+      }
 
       // Ground
-      const groundY = h * 0.80;
       ctx.fillStyle = '#3f2e21';
       ctx.fillRect(0, groundY, w, h - groundY);
       ctx.fillStyle = '#5c4033';
       ctx.fillRect(0, groundY, w, 6);
 
-      // 3단계/4단계 굴착 구역(정면) vs 배토·나라시 구역(우측 선회) 시각화
-      if (state.mode === 'challenge' || state.mode === 'license_exam') {
-        const zoneX = w * 0.65;
-        const isDumpView = state.swing >= 30;
+      // 3단계/4단계 파노라마 카메라 추적: 굴착 구역(0°) ↔ 선회 폴(+28°) ↔ 배토·나라시 구역(+62°)
+      if (isCamTrack) {
+        const zoneCenterX = w * 0.65;
+        const digX = zoneCenterX - state.swing * pxPerDeg;
+        const poleX = zoneCenterX + (28 - state.swing) * pxPerDeg;
+        const dumpX = zoneCenterX + (62 - state.swing) * pxPerDeg;
+        const overswingRightX = zoneCenterX + (95 - state.swing) * pxPerDeg;
+        const overswingLeftX = zoneCenterX + (-35 - state.swing) * pxPerDeg;
+
         ctx.save();
-        if (!isDumpView) {
-          // 굴착 구역 (흙더미)
+
+        // 1) 굴착 구역 (0° 기준)
+        if (digX > -160 && digX < w + 160) {
           ctx.fillStyle = '#78350f';
           ctx.beginPath();
-          ctx.moveTo(zoneX - 75, groundY);
-          ctx.quadraticCurveTo(zoneX, groundY - 34, zoneX + 75, groundY);
+          ctx.moveTo(digX - 75, groundY);
+          ctx.quadraticCurveTo(digX, groundY - 34, digX + 75, groundY);
           ctx.closePath();
           ctx.fill();
+
           ctx.strokeStyle = '#facc15';
           ctx.lineWidth = 2;
           ctx.setLineDash([5, 4]);
-          ctx.strokeRect(zoneX - 75, groundY - 36, 150, 42);
+          ctx.strokeRect(digX - 75, groundY - 36, 150, 42);
           ctx.setLineDash([]);
+
+          // 가상굴착제한선 (굴착구역 우측)
           ctx.strokeStyle = '#ef4444';
           ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.moveTo(zoneX + 90, groundY - 55);
-          ctx.lineTo(zoneX + 90, groundY + 8);
+          ctx.moveTo(digX + 90, groundY - 58);
+          ctx.lineTo(digX + 90, groundY + 8);
           ctx.stroke();
           ctx.fillStyle = '#f87171';
           ctx.font = 'bold 10px Noto Sans KR';
           ctx.textAlign = 'center';
-          ctx.fillText('제한선', zoneX + 90, groundY - 60);
+          ctx.fillText('굴착제한선', digX + 90, groundY - 64);
 
           ctx.fillStyle = '#fde047';
           ctx.font = 'bold 12px Noto Sans KR';
           ctx.textAlign = 'center';
-          ctx.fillText('🪨 굴착 구역 (한 삽 뜨기)', zoneX, groundY + 26);
-        } else {
-          // 배토·나라시 구역 (선회 후 쌓이는 흙더미 + 평탄화)
-          const pileH = Math.min(4, state.truckSoil) * 10 * (1 - (state.narashiPct / 130));
-          ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+          ctx.fillText('🪨 굴착 구역 (0° 정면)', digX, groundY + 26);
+        }
+
+        // 2) 선회 구간 주의 폴 (+28° 기준)
+        if (poleX > -40 && poleX < w + 40) {
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(poleX, groundY - 72);
+          ctx.lineTo(poleX, groundY + 4);
+          ctx.stroke();
+          ctx.strokeStyle = '#0f172a';
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(poleX, groundY - 72);
+          ctx.lineTo(poleX, groundY + 4);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#fde047';
+          ctx.font = 'bold 10px Noto Sans KR';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚠️ 선회 폴 (붐↑·110°)', poleX, groundY - 78);
+        }
+
+        // 3) 배토·나라시 구역 (+62° 기준)
+        if (dumpX > -180 && dumpX < w + 180) {
+          const pileH = Math.min(4, state.truckSoil) * 11 * (1 - (state.narashiPct / 130));
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+          ctx.fillRect(dumpX - 85, groundY - 42, 170, 46);
           ctx.strokeStyle = '#34d399';
           ctx.lineWidth = 2;
           ctx.setLineDash([5, 4]);
-          ctx.strokeRect(zoneX - 80, groundY - 42, 160, 46);
+          ctx.strokeRect(dumpX - 85, groundY - 42, 170, 46);
           ctx.setLineDash([]);
+
           if (state.truckSoil > 0) {
             ctx.fillStyle = '#92400e';
             ctx.beginPath();
-            ctx.moveTo(zoneX - 70, groundY);
+            ctx.moveTo(dumpX - 74, groundY);
             if (state.narashiPct >= 100) {
-              ctx.lineTo(zoneX - 65, groundY - 14);
-              ctx.lineTo(zoneX + 65, groundY - 14);
+              ctx.lineTo(dumpX - 68, groundY - 14);
+              ctx.lineTo(dumpX + 68, groundY - 14);
             } else {
-              ctx.quadraticCurveTo(zoneX, groundY - pileH - 12, zoneX + 70, groundY);
+              ctx.quadraticCurveTo(dumpX, groundY - pileH - 14, dumpX + 74, groundY);
             }
-            ctx.lineTo(zoneX + 70, groundY);
+            ctx.lineTo(dumpX + 74, groundY);
             ctx.closePath();
             ctx.fill();
           }
           ctx.fillStyle = '#6ee7b7';
           ctx.font = 'bold 12px Noto Sans KR';
           ctx.textAlign = 'center';
-          ctx.fillText(state.challengeStep === 4 ? '📏 배토 구역 (나라시 평탄화!)' : '📦 배토·하차 구역 (붐 내려 버리기)', zoneX, groundY + 26);
+          ctx.fillText(
+            state.challengeStep === 4 ? '📏 배토 구역 (나라시 평탄화!)' : '📦 배토·하차 구역 (+62°)',
+            dumpX,
+            groundY + 26
+          );
         }
+
+        // 4) 오버스윙 빨간 제한선 (-35°, +95°)
+        [[overswingLeftX, '좌측 제한선(-35°)'], [overswingRightX, '오버스윙 제한선(+95°)']].forEach(([lx, label]) => {
+          if (lx > -50 && lx < w + 50) {
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(lx, groundY - 95);
+            ctx.lineTo(lx, groundY + 10);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#fca5a5';
+            ctx.font = 'bold 10px Noto Sans KR';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, lx, groundY - 102);
+          }
+        });
+
         ctx.restore();
       }
 
@@ -1770,25 +1930,76 @@
       const baseY = groundY;
       const scale = Math.min(w / 530, h / 320, 1.55);
 
-      // Undercarriage (Tracks - Fixed on ground)
+      // Undercarriage (Tracks)
       ctx.save();
       ctx.translate(baseX, baseY);
       ctx.scale(scale, scale);
 
-      ctx.fillStyle = '#1e293b';
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(-72, -26, 144, 26, 13);
-      ctx.fill();
-      ctx.stroke();
+      if (isCamTrack) {
+        // Camera tracks upper cab -> fixed tracks rotate visually beneath the cab!
+        const radSw = (state.swing * Math.PI) / 180;
+        const cosAbs = Math.abs(Math.cos(radSw));
+        const sinAbs = Math.abs(Math.sin(radSw));
+        const trackW = 46 + 98 * cosAbs; // 144px side-view -> 46px end-view at 90°
+        const splitOffset = sinAbs * 22; // show two parallel track treads when turned ~90°
 
-      // Track rollers
-      ctx.fillStyle = '#64748b';
-      for (let rx = -52; rx <= 52; rx += 26) {
+        if (sinAbs > 0.35) {
+          // Draw far track slightly offset
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-trackW / 2 - splitOffset, -28, trackW, 24, 10);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Main / near track
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(rx, -13, 6, 0, Math.PI * 2);
+        ctx.roundRect(-trackW / 2 + splitOffset * 0.5, -26, trackW, 26, 12);
         ctx.fill();
+        ctx.stroke();
+
+        // Rollers scaled with track width
+        ctx.fillStyle = '#64748b';
+        const rollerSpan = (trackW - 36) / 2;
+        if (rollerSpan > 8) {
+          for (let i = -2; i <= 2; i++) {
+            const rx = splitOffset * 0.5 + (i / 2) * rollerSpan;
+            ctx.beginPath();
+            ctx.arc(rx, -13, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // Track tread cleats in front/end view
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 2;
+          for (let ty = -20; ty <= -6; ty += 7) {
+            ctx.beginPath();
+            ctx.moveTo(-trackW / 2 + splitOffset * 0.5 + 8, ty);
+            ctx.lineTo(trackW / 2 + splitOffset * 0.5 - 8, ty);
+            ctx.stroke();
+          }
+        }
+      } else {
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-72, -26, 144, 26, 13);
+        ctx.fill();
+        ctx.stroke();
+
+        // Track rollers
+        ctx.fillStyle = '#64748b';
+        for (let rx = -52; rx <= 52; rx += 26) {
+          ctx.beginPath();
+          ctx.arc(rx, -13, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       // Swing bearing indicator on excavator itself
@@ -1809,9 +2020,9 @@
         ctx.restore();
       }
 
-      // Upper Cab (foreshortened horizontally by cos(swing) so rotation is visible!)
+      // Upper Cab: 100% full side-profile in Camera-Track modes (3 & 4), foreshortened in basic modes
       const rawCos = Math.cos((state.swing * Math.PI) / 180);
-      const swingScaleX = (rawCos >= 0 ? 1 : -1) * Math.max(0.24, Math.abs(rawCos));
+      const swingScaleX = isCamTrack ? 1 : ((rawCos >= 0 ? 1 : -1) * Math.max(0.24, Math.abs(rawCos)));
 
       ctx.save();
       ctx.translate(0, -30);
@@ -1921,11 +2132,12 @@
       ctx.fill();
       ctx.stroke();
 
-      // Soil in bucket
-      if (state.hasSoil) {
+      // Soil in bucket (scales visually with scoopSoilPct!)
+      if (state.hasSoil || state.scoopSoilPct > 15) {
+        const soilRatio = state.hasSoil ? Math.max(0.85, state.scoopSoilPct / 100) : (state.scoopSoilPct / 100);
         ctx.fillStyle = '#92400e';
         ctx.beginPath();
-        ctx.arc(20, 8, 13, 0, Math.PI, false);
+        ctx.arc(20, 8, 6 + soilRatio * 9, 0, Math.PI, false);
         ctx.fill();
       }
       ctx.restore();
@@ -2081,6 +2293,48 @@
       state.muted = !state.muted;
       e.currentTarget.textContent = state.muted ? '🔇 음소거됨' : '🔊 효과음 켜짐';
     });
+
+    // Focus / Fullscreen Mode Controls
+    function setFocusMode(enable, useBrowserFullscreen = true) {
+      state.focusMode = enable;
+      document.body.classList.toggle('focus-mode', enable);
+      document.getElementById('btnExitFocusMode').classList.toggle('hidden', !enable);
+      document.getElementById('btnFocusResetPose').classList.toggle('hidden', !enable);
+      document.getElementById('btnCanvasFocus').textContent = enable ? '↙️ 기본화면 (ESC)' : '🖥️ 전체화면 (F)';
+      document.getElementById('btnFocusMode').textContent = enable ? '↙️ 기본화면 (ESC)' : '🖥️ 집중 전체화면 (F)';
+
+      if (useBrowserFullscreen) {
+        try {
+          if (enable && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else if (!enable && document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      resizeCanvas();
+      setTimeout(resizeCanvas, 60);
+    }
+
+    function toggleFocusMode() {
+      setFocusMode(!state.focusMode, true);
+    }
+
+    document.getElementById('btnFocusMode').addEventListener('click', toggleFocusMode);
+    document.getElementById('btnCanvasFocus').addEventListener('click', toggleFocusMode);
+    document.getElementById('btnExitFocusMode').addEventListener('click', () => setFocusMode(false, true));
+    document.getElementById('btnFocusResetPose').addEventListener('click', () => {
+      state.swing = 0; state.boom = 42; state.arm = -68; state.bucket = -35; state.hasSoil = false;
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && state.focusMode) {
+        setFocusMode(false, false);
+      } else {
+        setTimeout(resizeCanvas, 60);
+      }
+    });
+
 
     document.getElementById('btnResetPose').addEventListener('click', () => {
       state.swing = 0; state.boom = 42; state.arm = -68; state.bucket = -35; state.hasSoil = false;
@@ -2461,6 +2715,8 @@
       }
       try { localStorage.setItem(WEBHOOK_STORAGE_KEY, u); } catch (e) {}
       const clone = document.documentElement.cloneNode(true);
+      const cloneBody = clone.querySelector('body');
+      if (cloneBody) cloneBody.classList.remove('focus-mode');
       [
         'resultModal', 'licenseResultModal', 'studentModal', 'teacherAuthModal', 'teacherModal',
         'joystickModal', 'webhookBanner', 'pinChangeBanner', 'confirmClearBanner',
