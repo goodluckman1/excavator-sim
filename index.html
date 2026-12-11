@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>굴착기 조종 레버 시뮬레이터 (ISO 표준)</title>
+  <title>현대 굴착기(HX60A) ISO 2레버 조종 시뮬레이터 v6</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -716,11 +716,11 @@
       combo: 0,
       maxCombo: 0,
 
-      // Excavator joint angles (degrees) - Real hydraulic limits
+      // Excavator joint angles (degrees) - Real Hyundai HX60A hydraulic limits
       swing: 0,      // -180 to 180 (0 = digging zone right, +90 = dump zone left)
-      boom: 38,      // 5 (low) to 60 (high)
-      arm: -70,      // -125 (curled in, inner 55°) to -42 (extended out, inner 138°)
-      bucket: -35,   // -115 (curled/dig) to +18 (dumped)
+      boom: 30,      // -18 (deep dig) to +62 (max lift)
+      arm: -85,      // -145 (curled in, inner 35°) to -35 (extended out, inner 145°)
+      bucket: -35,   // -130 (curled/dig) to +45 (dumped)
       hasSoil: false,
       soilParticles: [],
       faultFlashTimer: 0,
@@ -1111,8 +1111,8 @@
     // =========================================================
     function resetExcavatorPose() {
       state.swing = 0;
-      state.boom = 42;
-      state.arm = -68;
+      state.boom = 30;
+      state.arm = -85;
       state.bucket = -35;
       state.hasSoil = false;
       state.returningToDefault = false;
@@ -1358,13 +1358,14 @@
     }
 
     // 3단계(한삽뜨기·나르기: 개인연습 실격제) & 4단계(기능사 실기) & 평가3(수행평가: 감점제)
+    // 현대 굴착기(HX60A / 6톤급) 실제 유압 각도 한계 & 제원 (1 unit = 2cm)
     const HYDRAULIC_LIMITS = {
-      boomMin: 5, boomMax: 60,
-      armMin: -125, armMax: -42,
-      bucketMin: -115, bucketMax: 18
+      boomMin: -18, boomMax: 62,
+      armMin: -145, armMax: -35,       // 내각 35°(완전 당김) ~ 145°(완전 폄)
+      bucketMin: -130, bucketMax: 45   // -130°(완전 접기) ~ +45°(완전 배토)
     };
-    const POLE_HEIGHT_UNIT = 38;       // 빨간 선회 제한 라인 물리 높이 (버킷 바닥이 이 선 아래로 통과하면 접촉/실격!)
-    const DIG_LIMIT_LOCAL_X = 285;     // 가상 굴착제한선 위치 (암 과신전 시 초과)
+    const POLE_HEIGHT_UNIT = 32;       // 빨간 선회 제한 라인 물리 높이 64cm (붐 40°↑ 상승 시 여유 통과)
+    const DIG_LIMIT_LOCAL_X = 278;     // 가상 굴착제한선 위치 (암 과신전 시 초과)
 
     const CHALLENGE_STEPS = [
       { title: '1) 암·버킷 180° 일자 정렬 후 우측 굴착 구역(0°) 지면에 투스를 넣으세요', hint: '버킷 펴기(▶)로 암과 일자(180°)를 맞춘 뒤 붐 내림(▲)으로 땅에 삽입' },
@@ -1423,8 +1424,8 @@
       state.faultFlashTimer = 0;
       state.faultFlashText = '';
       state.swing = 0;
-      state.boom = 38;
-      state.arm = -70;
+      state.boom = 30;
+      state.arm = -85;
       state.bucket = -35;
       updateChallengeUI();
       updateScoopHud();
@@ -1869,8 +1870,8 @@
       if ((state.mode === 'drill' || state.mode === 'lever_exam') && state.returningToDefault) {
         const lerpRate = Math.min(1, dt * 6);
         state.swing += (0 - state.swing) * lerpRate;
-        state.boom += (38 - state.boom) * lerpRate;
-        state.arm += (-70 - state.arm) * lerpRate;
+        state.boom += (30 - state.boom) * lerpRate;
+        state.arm += (-85 - state.arm) * lerpRate;
         state.bucket += (-35 - state.bucket) * lerpRate;
         document.getElementById('telSwing').textContent = `${Math.round(state.swing)}°`;
         document.getElementById('telBoom').textContent = `${Math.round(state.boom)}°`;
@@ -1889,15 +1890,15 @@
       if (state.swing > 180) state.swing -= 360;
       if (state.swing < -180) state.swing += 360;
 
-      // Real Hydraulic Limits: Arm -125°(inner 55°) to -42°(inner 138°)
+      // Hyundai HX60A Real Hydraulic Limits: Arm -145°(inner 35°) to -35°(inner 145°)
       state.arm += (-state.leftY) * armSpeed * dt;
       state.arm = Math.max(HYDRAULIC_LIMITS.armMin, Math.min(HYDRAULIC_LIMITS.armMax, state.arm));
 
-      // Real Hydraulic Limits: Boom 5° to 60°
+      // Hyundai HX60A Real Hydraulic Limits: Boom -18° to +62°
       state.boom += state.rightY * boomSpeed * dt;
       state.boom = Math.max(HYDRAULIC_LIMITS.boomMin, Math.min(HYDRAULIC_LIMITS.boomMax, state.boom));
 
-      // Real Hydraulic Limits: Bucket -115° to +18°
+      // Hyundai HX60A Real Hydraulic Limits: Bucket -130° to +45°
       state.bucket += state.rightX * bucketSpeed * dt;
       state.bucket = Math.max(HYDRAULIC_LIMITS.bucketMin, Math.min(HYDRAULIC_LIMITS.bucketMax, state.bucket));
 
@@ -2258,96 +2259,150 @@
       ctx.translate(0, -30);
       ctx.scale(swingScaleX, 1);
 
-      // Counterweight & Body
-      ctx.fillStyle = '#f59e0b';
+      // Hyundai HX60A Counterweight & Upper Body (Hyundai Yellow + Dark Grey)
+      ctx.fillStyle = '#f5b800';
       ctx.strokeStyle = '#b45309';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(-55, -42, 95, 40, 6);
+      ctx.roundRect(-58, -44, 98, 42, 7);
       ctx.fill();
       ctx.stroke();
 
-      // Rear dark stripe
+      // Hyundai Rear Dark Stripe & Logo
       ctx.fillStyle = '#1e293b';
-      ctx.fillRect(-55, -28, 30, 14);
+      ctx.fillRect(-58, -28, 44, 15);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 8px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('HYUNDAI', -36, -18);
 
-      // Operator Cab
-      ctx.fillStyle = '#334155';
+      // Operator Cab (Hyundai Dark Frame + Glass)
+      ctx.fillStyle = '#1e293b';
       ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.roundRect(-5, -72, 42, 34, 5);
+      ctx.roundRect(-6, -76, 44, 36, 5);
       ctx.fill();
       ctx.stroke();
       // Cab glass
       ctx.fillStyle = '#38bdf8';
       ctx.globalAlpha = 0.45;
-      ctx.fillRect(3, -67, 28, 22);
+      ctx.fillRect(2, -71, 30, 24);
       ctx.globalAlpha = 1;
 
-      // Boom Pivot
-      const boomPivotX = 18;
-      const boomPivotY = -30;
+      // Boom Pivot (Hyundai HX60A: boom foot pin height = 1.30m -> 65 units above ground)
+      const boomPivotX = 20;
+      const boomPivotY = -35;
 
-      // Lengths
-      const L_BOOM = 155;
-      const L_ARM = 115;
-      const L_BUCKET = 48;
+      // Real Hyundai HX60A Lengths (1 unit = 2cm: Boom 3.0m, Arm 1.9m, Bucket 0.92m)
+      const L_BOOM = 150;
+      const L_ARM = 95;
+      const L_BUCKET = 46;
 
+      // 1:1 Exact Angle Kinematics
       const radBoom = (-state.boom * Math.PI) / 180;
       const boomEndX = boomPivotX + Math.cos(radBoom) * L_BOOM;
       const boomEndY = boomPivotY + Math.sin(radBoom) * L_BOOM;
 
-      // Arm angle is relative to boom
+      // Arm angle relative to boom (inner angle = 180 + state.arm)
       const radArm = radBoom + (-state.arm * Math.PI) / 180;
       const armEndX = boomEndX + Math.cos(radArm) * L_ARM;
       const armEndY = boomEndY + Math.sin(radArm) * L_ARM;
 
-      // Bucket angle relative to arm
+      // Bucket angle relative to arm (0° = straight 180° aligned, negative = curled, positive = dumped)
       const radBucket = radArm + (-state.bucket * Math.PI) / 180;
       const bucketTipX = armEndX + Math.cos(radBucket) * L_BUCKET;
       const bucketTipY = armEndY + Math.sin(radBucket) * L_BUCKET;
 
-      // Draw Hydraulic Cylinders
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 6;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(boomPivotX + 12, boomPivotY + 8);
-      ctx.lineTo(boomPivotX + Math.cos(radBoom) * (L_BOOM * 0.48), boomPivotY + Math.sin(radBoom) * (L_BOOM * 0.48));
-      ctx.stroke();
+      // Helper to draw realistic 2-stage Hydraulic Cylinder (barrel + chrome rod)
+      function drawCylinder(x1, y1, x2, y2, barrelRatio = 0.56) {
+        const mx = x1 + (x2 - x1) * barrelRatio;
+        const my = y1 + (y2 - y1) * barrelRatio;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(mx, my); ctx.stroke();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(x2, y2); ctx.stroke();
+      }
 
-      // Draw Boom (bent profile)
-      const midBoomX = boomPivotX + Math.cos(radBoom - 0.16) * (L_BOOM * 0.55);
-      const midBoomY = boomPivotY + Math.sin(radBoom - 0.16) * (L_BOOM * 0.55);
+      // 1) Boom Hydraulic Cylinder
+      const boomCylBaseX = boomPivotX + 10;
+      const boomCylBaseY = boomPivotY + 18;
+      const boomCylTopX = boomPivotX + Math.cos(radBoom) * (L_BOOM * 0.44);
+      const boomCylTopY = boomPivotY + Math.sin(radBoom) * (L_BOOM * 0.44) + 4;
+      drawCylinder(boomCylBaseX, boomCylBaseY, boomCylTopX, boomCylTopY, 0.54);
 
-      ctx.strokeStyle = '#f59e0b';
+      // Boom bent-profile midpoint (visual matches exact radBoom chord!)
+      const midBoomX = boomPivotX + Math.cos(radBoom - 0.14) * (L_BOOM * 0.54);
+      const midBoomY = boomPivotY + Math.sin(radBoom - 0.14) * (L_BOOM * 0.54);
+
+      // 2) Arm Hydraulic Cylinder (mounted on top of boom to arm lug)
+      const armCylBaseX = midBoomX + Math.cos(radBoom - Math.PI / 2) * 11;
+      const armCylBaseY = midBoomY + Math.sin(radBoom - Math.PI / 2) * 11;
+      const armLugX = boomEndX - Math.cos(radArm) * 16 + Math.cos(radArm - Math.PI / 2) * 8;
+      const armLugY = boomEndY - Math.sin(radArm) * 16 + Math.sin(radArm - Math.PI / 2) * 8;
+      drawCylinder(armCylBaseX, armCylBaseY, armLugX, armLugY, 0.55);
+
+      // Draw Hyundai Boom
+      ctx.strokeStyle = '#f5b800';
       ctx.lineWidth = 16;
       ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(boomPivotX, boomPivotY);
       ctx.lineTo(midBoomX, midBoomY);
       ctx.lineTo(boomEndX, boomEndY);
       ctx.stroke();
 
-      ctx.strokeStyle = '#d97706';
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#ca8a04';
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.moveTo(boomPivotX, boomPivotY);
       ctx.lineTo(midBoomX, midBoomY);
       ctx.lineTo(boomEndX, boomEndY);
       ctx.stroke();
 
-      // Draw Arm (Stick)
+      // Real-time Boom Angle Reference Arc (1:1 visual verification)
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(boomPivotX, boomPivotY);
+      ctx.lineTo(boomPivotX + 52, boomPivotY);
+      ctx.moveTo(boomPivotX, boomPivotY);
+      ctx.lineTo(boomEndX, boomEndY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(boomPivotX, boomPivotY, 34, Math.min(0, radBoom), Math.max(0, radBoom));
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+
+      // 3) Bucket Hydraulic Cylinder (along back of arm)
+      const bktCylBaseX = boomEndX + Math.cos(radArm) * 18 + Math.cos(radArm - Math.PI / 2) * 9;
+      const bktCylBaseY = boomEndY + Math.sin(radArm) * 18 + Math.sin(radArm - Math.PI / 2) * 9;
+      const bktLinkX = armEndX + Math.cos(radBucket - Math.PI / 2) * 12;
+      const bktLinkY = armEndY + Math.sin(radBucket - Math.PI / 2) * 12;
+      drawCylinder(bktCylBaseX, bktCylBaseY, bktLinkX, bktLinkY, 0.56);
+
+      // Draw Hyundai Arm (Stick)
       ctx.strokeStyle = '#eab308';
-      ctx.lineWidth = 12;
+      ctx.lineWidth = 11.5;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(boomEndX, boomEndY);
       ctx.lineTo(armEndX, armEndY);
       ctx.stroke();
 
-      // Compute exact lowest point of bucket in local cab coords for 1:1 physical red-line collision!
+      // Compute exact lowest point of realistic Hyundai bucket in local cab coords (1:1 red-line collision!)
+      // Local +X = toward teeth, -Y = curved outer back shell (bottom when curled!), +Y = open mouth (up when curled!)
       const bPts = [
-        [0, -6], [L_BUCKET, -4], [L_BUCKET + 4, 10], [24, 22], [12, 24], [0, 8]
+        [0, -10], [14, -22], [32, -20], [L_BUCKET, -6], [L_BUCKET, 4], [16, 10], [0, 8]
       ];
       let bucketLowestLocalY = -9999;
       let bucketLowestLocalX = bucketTipX;
@@ -2363,30 +2418,43 @@
       const isBucketBelowRedLine = isDualStage && (previewBottomH < POLE_HEIGHT_UNIT) &&
         (state.challengeStep === 2 || state.challengeStep === 4 || (state.swing >= 18 && state.swing <= 62));
 
-      // Draw Bucket
+      // Draw Realistic Hyundai Bucket (curved back on -Y, open mouth + teeth on +X/+Y)
       ctx.save();
       ctx.translate(armEndX, armEndY);
       ctx.rotate(radBucket);
-      ctx.fillStyle = isBucketBelowRedLine ? '#7f1d1d' : '#334155';
-      ctx.strokeStyle = isBucketBelowRedLine ? '#ef4444' : '#94a3b8';
-      ctx.lineWidth = isBucketBelowRedLine ? 3.5 : 2.5;
-      ctx.beginPath();
-      ctx.moveTo(0, -6);
-      ctx.lineTo(L_BUCKET, -4);
-      ctx.quadraticCurveTo(L_BUCKET + 10, 16, 12, 24);
-      ctx.lineTo(0, 8);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
 
-      // Soil in bucket (scales visually with scoopSoilPct!)
+      // Soil mound inside open mouth (+Y side, points skyward when curled to hold soil!)
       if (state.hasSoil || state.scoopSoilPct > 10) {
         const soilRatio = state.hasSoil ? Math.max(0.85, state.scoopSoilPct / 100) : (state.scoopSoilPct / 100);
         ctx.fillStyle = soilRatio >= 0.85 ? '#92400e' : '#a16207';
         ctx.beginPath();
-        ctx.arc(20, 8, 5 + soilRatio * 10, 0, Math.PI, false);
+        ctx.ellipse(22, 4, 15 * soilRatio + 5, 8 * soilRatio + 3, 0, 0, Math.PI * 2);
         ctx.fill();
       }
+
+      // Bucket steel shell
+      ctx.fillStyle = isBucketBelowRedLine ? '#7f1d1d' : '#334155';
+      ctx.strokeStyle = isBucketBelowRedLine ? '#ef4444' : '#94a3b8';
+      ctx.lineWidth = isBucketBelowRedLine ? 3.5 : 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -9);
+      ctx.quadraticCurveTo(18, -25, 36, -18);
+      ctx.lineTo(L_BUCKET, -4);
+      ctx.lineTo(L_BUCKET - 2, 4);
+      ctx.lineTo(14, 7);
+      ctx.lineTo(0, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Bucket teeth (hardened steel teeth at cutting edge)
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.moveTo(L_BUCKET - 2, -5);
+      ctx.lineTo(L_BUCKET + 6, -2);
+      ctx.lineTo(L_BUCKET - 2, 2);
+      ctx.closePath();
+      ctx.fill();
       ctx.restore();
 
       // Joint Pins
@@ -2399,7 +2467,7 @@
         ctx.strokeStyle = '#e2e8f0';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(jx, jy, 5, 0, Math.PI * 2);
+        ctx.arc(jx, jy, 4.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       });
@@ -2736,7 +2804,7 @@
     document.getElementById('btnCanvasFocus').addEventListener('click', toggleFocusMode);
     document.getElementById('btnExitFocusMode').addEventListener('click', () => setFocusMode(false, true));
     document.getElementById('btnFocusResetPose').addEventListener('click', () => {
-      state.swing = 0; state.boom = 38; state.arm = -70; state.bucket = -35; state.hasSoil = false; state.scoopSoilPct = 0;
+      state.swing = 0; state.boom = 30; state.arm = -85; state.bucket = -35; state.hasSoil = false; state.scoopSoilPct = 0;
     });
     document.addEventListener('fullscreenchange', () => {
       if (!document.fullscreenElement && state.focusMode) {
@@ -2748,7 +2816,7 @@
 
 
     document.getElementById('btnResetPose').addEventListener('click', () => {
-      state.swing = 0; state.boom = 38; state.arm = -70; state.bucket = -35; state.hasSoil = false; state.scoopSoilPct = 0;
+      state.swing = 0; state.boom = 30; state.arm = -85; state.bucket = -35; state.hasSoil = false; state.scoopSoilPct = 0;
     });
 
     document.getElementById('btnClearLog').addEventListener('click', () => {
