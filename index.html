@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>현대 굴착기(HX60A) ISO 2레버 조종 시뮬레이터 v6</title>
+  <title>현대 굴착기(HX60A) ISO 2레버 조종 시뮬레이터 v7 (실기기준 반영)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -303,37 +303,38 @@
           </div>
         </div>
 
-        <!-- Scoop & License Exam Condition HUD (Modes 3 & 4) -->
-        <div id="scoopHud" class="hidden absolute top-3 left-3 w-[305px] bg-slate-900/92 backdrop-blur border border-slate-700 rounded-xl p-2.5 text-[11px] space-y-1.5 pointer-events-none shadow-xl z-10">
-          <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-1">
-            <span id="hudModeLabel" class="font-extrabold text-amber-400">한 삽 뜨기 체크</span>
+        <!-- Slim Top Dock HUD (굴착기 및 배토 구역 가림 방지) -->
+        <div id="scoopHud" class="hidden absolute top-2 left-2 right-2 bg-slate-900/90 backdrop-blur border border-slate-700/90 rounded-xl px-3 py-1.5 text-[11px] flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pointer-events-none shadow-lg z-10">
+          <div class="flex items-center gap-2">
+            <span id="hudModeLabel" class="font-extrabold text-amber-400">기능사 실기</span>
             <span id="hudTimer" class="font-mono font-extrabold text-emerald-300 hidden">04:00</span>
           </div>
-          <div class="space-y-0.5">
-            <div class="flex justify-between text-[10px]">
-              <span class="text-slate-300 font-semibold">버킷 흙량 (배토 기준 85%↑)</span>
-              <strong id="hudSoilPct" class="text-slate-300">0%</strong>
-            </div>
-            <div class="relative w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400 text-[10px]">흙량</span>
+            <div class="relative w-20 sm:w-24 h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
               <div id="hudSoilBar" class="h-full bg-amber-400 transition-all duration-100" style="width: 0%"></div>
-              <div class="absolute top-0 bottom-0 w-0.5 bg-rose-400 shadow" style="left: 85%" title="85% 배토 기준선"></div>
+              <div class="absolute top-0 bottom-0 w-0.5 bg-rose-400 shadow" style="left: 50%" title="1/2(50%) 실격선"></div>
+              <div class="absolute top-0 bottom-0 w-0.5 bg-emerald-400 shadow" style="left: 85%" title="평적 기준 85%"></div>
             </div>
+            <strong id="hudSoilPct" class="text-[10px] text-slate-300">0%</strong>
           </div>
-          <div class="grid grid-cols-2 gap-x-2.5 gap-y-1 text-[10px]">
-            <div>암·버킷(180°): <strong id="hudAlign" class="text-slate-300">-</strong></div>
-            <div>선회 라인 여유: <strong id="hudBoomArm" class="text-slate-300">-</strong></div>
-            <div>제한선/접촉: <strong id="hudLineStatus" class="text-emerald-400">안전 ✅</strong></div>
-            <div>배토 / 평탄화: <strong id="hudDumpCount" class="text-amber-300">0/4 · 0%</strong></div>
+
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px]">
+            <span>자세: <strong id="hudAlign" class="text-slate-300">-</strong></span>
+            <span>장애물 높이: <strong id="hudBoomArm" class="text-emerald-400">작업구역</strong></span>
+            <span>위반: <strong id="hudLineStatus" class="text-emerald-400">안전 ✅</strong></span>
+            <span>배토/평탄: <strong id="hudDumpCount" class="text-amber-300">0/4 · 0%</strong></span>
+            <span class="hidden md:inline text-slate-400">| <strong id="hudCycleTrack" class="text-sky-300">왕복 0/4</strong></span>
           </div>
-          <div class="flex items-center justify-between text-[10px] bg-slate-950/70 rounded-lg px-2 py-1 border border-slate-800">
-            <span class="text-slate-400">왕복 카운트:</span>
-            <strong id="hudCycleTrack" class="text-sky-300">우선회 0 · 배토 0/4 · 좌선회 0</strong>
+
+          <div id="hudTip" class="w-full text-[10px] text-sky-300 font-semibold leading-tight truncate border-t border-slate-800/80 pt-1">
+            1·2회차는 버킷 깊이+버킷 접기만으로 만재 가능!
           </div>
-          <div id="hudTip" class="text-[10px] text-sky-300 font-semibold leading-snug">암·버킷을 180° 일자로 펴고 투스를 땅에 넣으세요.</div>
         </div>
 
         <!-- Live Active Action Overlay -->
-        <div id="activeActionOverlay" class="absolute top-3 left-3 flex flex-wrap gap-1.5 pointer-events-none"></div>
+        <div id="activeActionOverlay" class="absolute top-14 left-3 flex flex-wrap gap-1.5 pointer-events-none z-10"></div>
 
         <!-- Angle Telemetry Bottom Bar -->
         <div class="absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 bg-slate-900/80 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-800 pointer-events-none">
@@ -1358,22 +1359,23 @@
     }
 
     // 3단계(한삽뜨기·나르기: 개인연습 실격제) & 4단계(기능사 실기) & 평가3(수행평가: 감점제)
-    // 현대 굴착기(HX60A / 6톤급) 실제 유압 각도 한계 & 제원 (1 unit = 2cm)
+    // 국가기술자격 굴착기운전기능사 실기시험 기준 + 현대 HX60A 제원 (1 unit = 2cm)
     const HYDRAULIC_LIMITS = {
       boomMin: -18, boomMax: 62,
       armMin: -145, armMax: -35,       // 내각 35°(완전 당김) ~ 145°(완전 폄)
       bucketMin: -130, bucketMax: 45   // -130°(완전 접기) ~ +45°(완전 배토)
     };
-    const POLE_HEIGHT_UNIT = 32;       // 빨간 선회 제한 라인 물리 높이 64cm (붐 40°↑ 상승 시 여유 통과)
-    const DIG_LIMIT_LOCAL_X = 278;     // 가상 굴착제한선 위치 (암 과신전 시 초과)
+    const POLE_HEIGHT_UNIT = 32;       // B지점 장애물(폴·줄) 물리 높이 64cm
+    const DIG_LIMIT_LOCAL_X = 278;     // 가상 굴착제한선 위치 (버킷투스 초과 시 실격/감점)
 
     const CHALLENGE_STEPS = [
-      { title: '1) 암·버킷 180° 일자 정렬 후 우측 굴착 구역(0°) 지면에 투스를 넣으세요', hint: '버킷 펴기(▶)로 암과 일자(180°)를 맞춘 뒤 붐 내림(▲)으로 땅에 삽입' },
-      { title: '2) 버킷을 접고(◀) 암을 당겨(▼) 흙을 85% 이상(만재) 채우세요!', hint: '85% 이상 채워야 배토 가능합니다! 암을 함께 당겨야 85%를 넘깁니다' },
-      { title: '3) 붐을 올려 빨간 선회 라인 위로 넘긴 뒤 ▶ 우선회(D)하여 배토 구역(+62°↑)으로 이동!', hint: '버킷 바닥이 빨간선 위에 초록 여유(+)로 떴을 때 우선회(▶) 하세요' },
-      { title: '4) 배토 구역에서 붐을 지면 근처까지 내린 뒤(▲) 버킷을 펴서(▶) 배토하세요!', hint: '공중 배토 시 감점! 지면 근처까지 내린 후 버킷을 펴서 배토' },
-      { title: '5) 붐을 빨간 선회 라인 위로 올린 뒤 ◀ 좌선회(A)하여 굴착 구역(0°)으로 복귀하세요!', hint: '복귀할 때도 빨간 선회 라인에 걸리지 않게 붐을 먼저 올리고 좌선회(◀)!' },
-      { title: '6) 마무리 평탄화 작업: 배토 구역에서 버킷 바닥을 지면에 대고 좌우로 고르게 훑으세요!', hint: '버킷 바닥을 수평으로 대고 암을 당기거나 밀어 100% 평탄화 완료' }
+      { title: '1) A지점(굴착 구역 0°)에서 버킷 투스를 땅속 깊숙이 넣으세요', hint: '1·2회차는 흙이 많아 버킷 깊이+버킷 접기만으로 만재 가능! 3·4회차는 암 당기기 병행' },
+      { title: '2) 버킷을 접고(◀) 흙을 평적(85%↑) 이상 채우세요!', hint: '1·2회차: 버킷 접기(◀) 충분 / 3·4회차: 구덩이가 깊어 암 당기기(▼) 함께 사용!' },
+      { title: '3) 붐을 장애물 높이 위로 올린 뒤 좌·우 어느 쪽이든 선회하여 반대편 배토 구역 이동!', hint: '좌선회(◀)·우선회(▶) 방향 무관! B지점 장애물 위로 높이만 띄워 이동하세요' },
+      { title: '4) C지점(배토 구역)에서 지면 근처로 내려 버킷을 기울여(▶/▲/▲) 배토하세요!', hint: '붐·암·버킷 각도로 입구가 아래로 기울면 흙이 자연스럽게 떨어집니다' },
+      { title: '5) 붐을 장애물 위로 올린 뒤 좌·우 선회하여 A지점(굴착 구역 0°)으로 복귀하세요!', hint: '복귀 시에도 B지점 장애물(25°~62°) 통과 높이만 주의해서 복귀!' },
+      { title: '6) 마무리 평탄화 작업: 배토 구역에서 버킷 바닥을 지면에 대고 좌우로 고르게 훑으세요!', hint: '버킷 바닥을 수평으로 대고 암을 당기거나 밀어 100% 평탄화 완료' },
+      { title: '7) 최종 마무리: 배토 구역 지면에 버킷 투스가 닿도록 내려놓고 정지하세요!', hint: '실기 기준: 평탄화 완료 후 그 지점에 버킷 투스가 지면에 닿아야 종료됩니다' }
     ];
 
     function isExcavationMode(m = state.mode) {
@@ -1384,15 +1386,15 @@
       return m === 'license_exam' || m === 'eval_excavation';
     }
 
-    function spawnDumpParticles(x, y, count = 22) {
+    function spawnDumpParticles(x, y, count = 18) {
       for (let i = 0; i < count; i++) {
         state.soilParticles.push({
-          x: x + (Math.random() - 0.5) * 24,
-          y: y + (Math.random() - 0.5) * 10,
-          vx: (Math.random() - 0.5) * 75,
-          vy: 30 + Math.random() * 85,
-          size: 3 + Math.random() * 4.5,
-          life: 0.75 + Math.random() * 0.45,
+          x: x + (Math.random() - 0.5) * 22,
+          y: y + (Math.random() - 0.5) * 8,
+          vx: (Math.random() - 0.5) * 65,
+          vy: 28 + Math.random() * 80,
+          size: 3 + Math.random() * 4.2,
+          life: 0.70 + Math.random() * 0.45,
           color: Math.random() > 0.4 ? '#92400e' : '#78350f'
         });
       }
@@ -1406,12 +1408,14 @@
       state.scoopEntryFactor = 1.0;
       state.scoopArmPulled = false;
       state.scoopStartedAligned = false;
+      state.worldBucketDeg = 0;
+      state.bucketMouthDown = 0;
       state.narashiPct = 0;
       state.narashiLastX = null;
       state.truckSoil = 0;
       state.rightSwingCount = 0;
       state.leftSwingCount = 0;
-      state.lastBucketMargin = 0;
+      state.lastBucketMargin = 20;
       state.targetDumps = isExamMode ? 4 : 1;
       state.examTimerSec = 240; // 4분(240초) 실기 기준
       state.examPenalties = 0;
@@ -1436,9 +1440,10 @@
       const step = CHALLENGE_STEPS[state.challengeStep];
       const examMode = isExamScoringMode();
       const roundNum = Math.min(4, state.truckSoil + 1);
-      const stepLabel = state.challengeStep === 2 ? '▶ 우선회 이동' :
-                        state.challengeStep === 4 ? '◀ 좌선회 복귀' :
-                        state.challengeStep === 5 ? '평탄화 마무리' :
+      const stepLabel = state.challengeStep === 2 ? '선회 이동(좌/우 무관)' :
+                        state.challengeStep === 4 ? '굴착구역 복귀' :
+                        state.challengeStep === 5 ? '평탄화 작업' :
+                        state.challengeStep === 6 ? '버킷 투스 접지' :
                         `단계 ${state.challengeStep + 1}`;
       document.getElementById('missionProgress').textContent = examMode
         ? `${roundNum}/4회차 · ${stepLabel} (배토 ${state.truckSoil}/4)`
@@ -1454,12 +1459,11 @@
       if (!isScoopMode) return;
 
       const examMode = isExamScoringMode();
+      const roundNum = Math.min(4, state.truckSoil + 1);
       document.getElementById('hudModeLabel').textContent =
-        state.mode === 'eval_excavation' ? '수행평가 · 굴착·배토·평탄화 (감점제)' :
-        state.mode === 'license_exam' ? '기능사 실기 (4분 제한 · 감점제)' :
-        (state.practiceDisqualify
-          ? '한 삽 뜨기 연습 (빨간선 접촉 시 즉시 실격)'
-          : '한 삽 뜨기 연습 (실격 OFF · 접촉 시 경고만 표시)');
+        state.mode === 'eval_excavation' ? `수행평가 (${roundNum}/4회)` :
+        state.mode === 'license_exam' ? `기능사 실기 (${roundNum}/4회)` :
+        (state.practiceDisqualify ? '한삽뜨기 (실격 ON)' : '한삽뜨기 (실격 OFF)');
 
       const timerEl = document.getElementById('hudTimer');
       timerEl.classList.toggle('hidden', !examMode);
@@ -1472,29 +1476,34 @@
 
       const alignEl = document.getElementById('hudAlign');
       const diff180 = Math.abs(state.bucket);
-      const isAligned = diff180 <= 22;
-      alignEl.textContent = isAligned ? '일자(180°) ✅' : `${Math.round(180 + state.bucket)}°`;
+      const isAligned = diff180 <= 32;
+      alignEl.textContent = isAligned ? '양호 ✅' : `${Math.round(180 + state.bucket)}°`;
       alignEl.className = isAligned ? 'text-emerald-400 font-bold' : 'text-amber-300';
 
       const soilEl = document.getElementById('hudSoilPct');
       const soilBar = document.getElementById('hudSoilBar');
       const pct = Math.round(state.scoopSoilPct);
-      soilEl.textContent = pct >= 85 ? `${pct}% (만재·배토가능✅)` : `${pct}% (85%↑ 필요)`;
-      soilEl.className = pct >= 85 ? 'text-emerald-400 font-bold' : (pct > 0 ? 'text-amber-300 font-bold' : 'text-slate-400');
+      soilEl.textContent = pct >= 85 ? `${pct}% (평적↑✅)` : (pct > 50 ? `${pct}% (85%↑권장)` : `${pct}%`);
+      soilEl.className = pct >= 85 ? 'text-emerald-400 font-bold' : (pct > 50 ? 'text-amber-300 font-bold' : 'text-slate-400');
       soilBar.style.width = `${pct}%`;
-      soilBar.className = pct >= 85 ? 'h-full bg-emerald-400 transition-all duration-100' : 'h-full bg-amber-400 transition-all duration-100';
+      soilBar.className = pct >= 85 ? 'h-full bg-emerald-400 transition-all duration-100' : (pct > 50 ? 'h-full bg-amber-400 transition-all duration-100' : 'h-full bg-rose-400 transition-all duration-100');
 
-      // 선회 라인 여유 높이 (버킷 바닥 - 빨간 선회 라인)
+      // 장애물 구간(25°~62°) 통과 시에만 높이 여유/걸림 표시 (굴착/배토 구역에서는 '작업구역')
+      const absSwing = Math.abs(state.swing);
+      const inObstacleZone = absSwing >= 25 && absSwing <= 62;
       const margin = Math.round(state.lastBucketMargin);
       const baEl = document.getElementById('hudBoomArm');
-      if (margin < 0) {
+      if (!inObstacleZone) {
+        baEl.textContent = margin >= 0 ? `안전구역 (+${margin})` : '작업구역 (지면)';
+        baEl.className = 'text-sky-300 font-bold';
+      } else if (margin < 0) {
         baEl.textContent = `걸림 위험 ${margin} ❌`;
         baEl.className = 'text-rose-400 font-extrabold';
       } else if (margin < 10) {
         baEl.textContent = `주의 +${margin} ⚠️`;
         baEl.className = 'text-amber-300 font-bold';
       } else {
-        baEl.textContent = `안전 +${margin} ✅`;
+        baEl.textContent = `통과 안전 +${margin} ✅`;
         baEl.className = 'text-emerald-400 font-bold';
       }
 
@@ -1510,8 +1519,8 @@
       const cycleEl = document.getElementById('hudCycleTrack');
       if (cycleEl) {
         cycleEl.textContent = examMode
-          ? `▶우선회 ${state.rightSwingCount}/4 · 배토 ${state.truckSoil}/4 · ◀좌선회 ${state.leftSwingCount}/3`
-          : `▶우선회 ${state.rightSwingCount} · 배토 ${state.truckSoil} · ◀좌선회 ${state.leftSwingCount}`;
+          ? `배토 ${state.truckSoil}/4회 · 복귀 ${state.leftSwingCount}/3회`
+          : `이동 ${state.rightSwingCount}회 · 배토 ${state.truckSoil}회`;
       }
     }
 
@@ -1526,13 +1535,11 @@
 
       if (state.mode === 'challenge') {
         if (state.practiceDisqualify) {
-          // 실격 ON: 빨간 제한선 이탈 / 선회 라인 접촉 시 즉시 실격
           addLog(`🚨 즉시 실격: ${reason}`, 'bad');
           document.getElementById('hudTip').textContent = `🚨 즉시 실격! ${reason}`;
           finishPracticeDisqualified(reason);
           return true;
         } else {
-          // 실격 OFF: 중단 없이 경고와 효과음만 표시하고 계속 연습
           state.examFaultCooldown = 1.8;
           addLog(`⚠️ 접촉 경고(실격 OFF): ${reason}`, 'bad');
           document.getElementById('hudTip').textContent = `⚠️ 접촉 경고! ${reason} (실격 OFF 상태 · 계속 연습 가능)`;
@@ -1541,12 +1548,11 @@
         }
       }
 
-      // 4단계(기능사 실기) & 평가3(수행평가): 감점 처리 후 계속 진행
       const deduct = type === 'line' ? 15 : 10;
       state.score = Math.max(0, state.score - deduct);
       state.examFaultCooldown = 1.8;
       addLog(`⚠️ 감점(-${deduct}점): ${reason}`, 'bad');
-      document.getElementById('hudTip').textContent = `⚠️ 감점(-${deduct}점)! ${reason} 붐을 올려 빨간선 위로 피하세요.`;
+      document.getElementById('hudTip').textContent = `⚠️ 감점(-${deduct}점)! ${reason} 붐을 올려 장애물 위로 피하세요.`;
       updateScoreUI();
       return false;
     }
@@ -1555,7 +1561,7 @@
       state.examFinished = true;
       state.challengeRunning = false;
       document.getElementById('licResBadge').textContent = '🚨 개인 연습 즉시 실격!';
-      document.getElementById('licResSub').textContent = '빨간 제한선 이탈 또는 선회 라인 접촉으로 작업이 즉시 중단되었습니다.';
+      document.getElementById('licResSub').textContent = '굴착제한선 이탈 또는 B지점 장애물 접촉으로 작업이 즉시 중단되었습니다.';
       document.getElementById('licResScore').textContent = '실격';
       document.getElementById('licResTime').textContent = '-';
       const vEl = document.getElementById('licResVerdict');
@@ -1564,12 +1570,53 @@
 
       document.getElementById('licResChecklist').innerHTML = `
         <div class="text-rose-300 font-bold">• 실격 사유: ${reason}</div>
-        <div>• <strong>충돌 당시 상태:</strong> 선회 ${Math.round(state.swing)}° · 붐 ${Math.round(state.boom)}° · 선회 라인 여유 ${Math.round(state.lastBucketMargin)}</div>
-        <div>• <strong>안전 통과 요령:</strong> 선회(우선회/좌선회)하기 전에 붐을 먼저 올려 버킷 아래 표시가 <span class="text-emerald-400 font-bold">초록(안전 +)</span>이 된 뒤 선회하세요!</div>
+        <div>• <strong>충돌 당시 상태:</strong> 선회 ${Math.round(state.swing)}° · 붐 ${Math.round(state.boom)}° · 장애물 높이 여유 ${Math.round(state.lastBucketMargin)}</div>
+        <div>• <strong>안전 통과 요령:</strong> 좌/우 어느 쪽으로 선회하든 B지점 장애물 구간(25°~62°) 통과 전 붐을 충분히 올려 통과하세요!</div>
       `;
       document.getElementById('missionTitle').textContent = `🚨 즉시 실격: ${reason}`;
       document.getElementById('licenseResultModal').classList.remove('hidden');
       updateScoopHud();
+    }
+
+    function completeOneDump(bucketPos, examMode) {
+      const dumpedPct = Math.round(state.scoopSoilPct);
+      const isHalfOrLess = dumpedPct <= 50; // 실기 유의사항: 굴착 후 버켓의 흙량이 1/2 이하인 경우 불합격 사유
+      const isFlatFull = dumpedPct >= 85;   // 실기 요구사항: 흙량은 평적 이상
+
+      spawnDumpParticles(bucketPos.x, bucketPos.y, 24);
+      if (isHalfOrLess) {
+        state.examPenalties++;
+        state.score = Math.max(0, state.score - 80);
+        sfxWrong();
+        addLog(`⚠️ 감점(-80점): 흙량 1/2 이하(${dumpedPct}%) 배토! 실기 기준 평적(85%↑) 이상 퍼야 합니다.`, 'bad');
+      } else if (!isFlatFull) {
+        state.examPenalties++;
+        state.score = Math.max(0, state.score - 30);
+        sfxWrong();
+        addLog(`⚠️ 감점(-30점): 평적 미달(${dumpedPct}%) 배토! 85% 이상 채워 배토하세요.`, 'bad');
+      } else {
+        state.score += 200;
+        sfxCorrect();
+        addLog(`✅ ${state.truckSoil + 1}회 평적 이상(${dumpedPct}%) 배토 완료!`, 'good');
+      }
+
+      state.examScoopLog.push(dumpedPct);
+      state.hasSoil = false;
+      state.scoopSoilPct = 0;
+      state.scoopArmPulled = false;
+      state.truckSoil++;
+      state.combo++;
+      updateScoreUI();
+
+      if (examMode && state.truckSoil >= 4) {
+        state.challengeStep = 5;
+        document.getElementById('hudTip').textContent = '4회 배토 완료! 버킷 바닥을 지면에 대고 좌우로 훑어 평탄화 작업을 하세요!';
+        updateChallengeUI();
+      } else {
+        state.challengeStep = 4;
+        document.getElementById('hudTip').textContent = `${state.truckSoil}회 배토 완료! 붐을 장애물 위로 올린 뒤 좌·우 선회하여 굴착 구역(0°)으로 복귀하세요!`;
+        updateChallengeUI();
+      }
     }
 
     function processChallenge(bucketPos, dt = 0.016) {
@@ -1588,194 +1635,225 @@
         }
       }
 
-      // 버킷 최저점과 빨간 선회 라인 사이의 실제 물리 여유값 저장
+      // 버킷 최저점과 B지점 장애물(빨간 선회 라인) 사이의 실제 물리 여유값 저장
       const poleMargin = bucketPos.bottomHeight - POLE_HEIGHT_UNIT;
       state.lastBucketMargin = poleMargin;
 
-      // 1) 제한선 및 빨간 선회 라인 실제 물리 충돌 판정 (눈에 보이는 빨간선과 100% 일치!)
-      const overSwing = state.swing > 95 || state.swing < -30;
-      const overReach = Math.abs(state.swing) <= 22 && bucketPos.localX > DIG_LIMIT_LOCAL_X && bucketPos.tipHeight <= 28;
+      const absSwing = Math.abs(state.swing);
+      const inDigZone = absSwing <= 22;
+      const inDumpZone = absSwing >= 62 && absSwing <= 122; // 좌측(-62~-122°)·우측(+62~+122°) 모두 배토 구역 인정!
+
+      // 1) 제한선 및 B지점 장애물(빨간 선회 라인) 실제 물리 충돌 판정
+      const overSwing = absSwing > 130;
+      const overReach = inDigZone && bucketPos.localX > DIG_LIMIT_LOCAL_X && bucketPos.tipHeight <= 24;
       if ((overSwing || overReach) && state.examFaultCooldown <= 0) {
         const reason = overSwing
-          ? `오버스윙 제한선 이탈 (${Math.round(state.swing)}°, 허용 -30°~+95°)`
-          : `가상 굴착제한선 초과 (버킷 전방 과신전)`;
+          ? `오버스윙 제한선 이탈 (${Math.round(state.swing)}°, 허용 ±130° 이내)`
+          : `굴착제한선 초과 (버킷 투스가 제한선 바깥으로 초과)`;
         if (triggerViolation('line', reason)) return;
       }
 
-      // 빨간 선회 라인 물리 충돌 체크 (+30° ~ +54° 실제 선회 폴 통과 구간에서 버킷 바닥이 빨간선 아래로 걸릴 때만!)
-      if (state.swing >= 30 && state.swing <= 54 && state.examFaultCooldown <= 0) {
+      // B지점 장애물(폴/줄) 충돌 체크: 실제 장애물이 위치한 선회 중간 각도(26° <= |swing| <= 60°)를 통과할 때만 작동!
+      if (absSwing >= 26 && absSwing <= 60 && state.examFaultCooldown <= 0) {
         if (poleMargin < 0) {
           const overlap = Math.abs(Math.round(poleMargin));
-          const reason = `빨간 선회 라인 접촉! (버킷이 라인 아래 ${overlap}만큼 걸림 · 붐을 더 올리세요)`;
+          const reason = `B지점 장애물 라인 접촉! (라인 아래 ${overlap}만큼 걸림 · 붐을 더 올리세요)`;
           if (triggerViolation('swing', reason)) return;
         }
       }
 
-      const s = state.challengeStep;
-      const inDigZone = Math.abs(state.swing) <= 22;
-      const inDumpZone = state.swing >= 60 && state.swing <= 95;
-      const isAligned180 = Math.abs(state.bucket) <= 24;
-      const tipInGround = bucketPos.tipHeight <= 18;
+      // 2) 붐·암·버킷 합산 월드 각도 기반 자연스러운 중력 낙하 (입구가 수평 아래로 기울면 흙이 떨어짐!)
+      const mouthDownness = state.bucketMouthDown || 0; // > 0.14 이면 입구가 아래로 기울어짐
+      if ((state.hasSoil || state.scoopSoilPct > 8) && mouthDownness > 0.14) {
+        const spillRate = (mouthDownness - 0.14) * 145; // 기울기가 가파를수록 빠르게 쏟아짐
+        state.scoopSoilPct = Math.max(0, state.scoopSoilPct - spillRate * dt);
+        if (Math.random() < Math.min(0.85, mouthDownness * 1.1)) {
+          spawnDumpParticles(bucketPos.x, bucketPos.y, 2);
+        }
 
-      if (s === 0) {
-        // 1단계: 우측 굴착 구역에서 암·버킷 180도 일자 정렬 후 투스를 지면에 삽입
-        if (inDigZone && tipInGround) {
-          const angleErr = Math.abs(state.bucket);
-          const boomArmAngle = 180 + state.arm;
-          if (angleErr <= 26) {
-            state.scoopStartedAligned = true;
-            const bucketFactor = Math.max(0.75, 1 - angleErr / 110);
-            const boomArmFactor = (boomArmAngle >= 75 && boomArmAngle <= 135) ? 1.0 : 0.82;
-            state.scoopEntryFactor = bucketFactor * boomArmFactor;
-            state.scoopArmPulled = false;
-            state.scoopSoilPct = 0;
-            state.challengeStep = 1;
-            sfxStep();
-            addLog(`🎯 ${state.truckSoil + 1}회차 굴착 진입 완료 (효율 ${Math.round(state.scoopEntryFactor * 100)}%)`, 'good');
-            document.getElementById('hudTip').textContent = '버킷을 접고(◀) 암을 당겨(▼) 85% 이상(만재) 채우세요!';
-            updateChallengeUI();
+        if (inDumpZone && (state.challengeStep === 2 || state.challengeStep === 3)) {
+          // 배토 구역에서 버킷이 기울어져 흙이 충분히 비워지면(12% 이하) 배토 완료!
+          if (state.scoopSoilPct <= 12) {
+            if (!state.rightSwingCount && state.challengeStep === 2) state.rightSwingCount++;
+            completeOneDump(bucketPos, examMode);
+            updateScoopHud();
+            return;
           } else {
-            document.getElementById('hudTip').textContent = `⚠️ 진입 각도 불량(${Math.round(180 + state.bucket)}°)! 암·버킷을 180° 일자로 펴고(▶) 넣으세요.`;
+            document.getElementById('hudTip').textContent = `흙 배출 중... (잔여 ${Math.round(state.scoopSoilPct)}%) 버킷이나 붐을 유지해 마저 비우세요!`;
           }
-        } else if (inDigZone) {
-          document.getElementById('hudTip').textContent = isAligned180
-            ? '일자(180°) 정렬 완료! 붐을 내려(▲) 버킷 투스를 땅 깊숙이 넣으세요.'
-            : '버킷을 펴서(▶) 암과 180° 일자로 맞춘 뒤 지면에 넣으세요.';
-        } else {
-          document.getElementById('hudTip').textContent = '◀ 좌선회(A)하여 우측 굴착 구역(0° 근처)으로 복귀하세요.';
-        }
-      } else if (s === 1) {
-        // 2단계: 85% 이상 채워야 선회·배토 가능!
-        if (!inDigZone || bucketPos.tipHeight > 45) {
-          if (state.scoopSoilPct < 85) {
-            document.getElementById('hudTip').textContent = `⚠️ 흙량 ${Math.round(state.scoopSoilPct)}% (85% 미만 배토 불가)! 지면으로 내려 암을 당겨 85%↑ 채우세요.`;
-          }
-        } else {
-          const pullingArm = state.leftY > 0.22;
-          const curlingBucket = state.rightX < -0.22;
-          if (pullingArm) state.scoopArmPulled = true;
-
-          const depthUnit = Math.max(0, 22 - bucketPos.tipHeight);
-          const depthFactor = Math.min(1.0, 0.58 + depthUnit / 38);
-
-          const boomArmAngle = 180 + state.arm;
-          const postureFactor = (boomArmAngle >= 75 && boomArmAngle <= 130) ? 1.0 : 0.75;
-
-          const rawMax = Math.round(100 * state.scoopEntryFactor * depthFactor * postureFactor);
-          const soilCap = state.scoopArmPulled ? Math.min(100, Math.max(90, rawMax)) : Math.min(68, rawMax);
-
-          if (curlingBucket || pullingArm) {
-            const fillRate = ((curlingBucket ? 40 : 0) + (pullingArm ? 54 : 0)) * state.scoopEntryFactor * postureFactor;
-            state.scoopSoilPct = Math.min(soilCap, state.scoopSoilPct + fillRate * dt);
-          }
-
-          if (!state.scoopArmPulled && state.scoopSoilPct >= 62) {
-            document.getElementById('hudTip').textContent = '흙량 68% 한계! 85% 이상이어야 배토됩니다. 암을 당겨(▼) 더 채우세요.';
-          } else if (state.scoopSoilPct >= 85 && state.bucket <= -60) {
-            state.hasSoil = true;
-            state.challengeStep = 2;
-            state.score += 150;
-            sfxStep();
-            addLog(`🪨 ${state.truckSoil + 1}회차 만재(${Math.round(state.scoopSoilPct)}%) 굴착 성공! (+150점)`, 'good');
-            document.getElementById('hudTip').textContent = '붐을 올려 버킷이 빨간 선회 라인 위로 뜬 뒤 ▶ 우선회(D)로 배토 구역 이동!';
-            updateScoreUI();
-            updateChallengeUI();
-          }
-        }
-      } else if (s === 2) {
-        // 3단계: 붐 상승(빨간 라인 위로) + ▶ 우선회하여 좌측 배토 구역(+60°↑) 도착
-        if (state.bucket > 6 && state.hasSoil) {
-          spawnDumpParticles(bucketPos.x, bucketPos.y, 14);
+        } else if (!inDigZone && state.scoopSoilPct < 55 && state.hasSoil) {
+          // 이동 중 공중에서 너무 기울여 흙을 다 흘려버린 경우
           state.hasSoil = false;
           state.scoopSoilPct = 0;
           state.scoopArmPulled = false;
           state.challengeStep = 0;
           state.examPenalties++;
           sfxWrong();
-          addLog('⚠️ 이동 중 버킷을 펴서 흙이 쏟아졌습니다! 다시 한 삽 뜨세요.', 'bad');
-          document.getElementById('hudTip').textContent = '흙이 쏟아졌습니다! 버킷을 접은 상태로 이동하세요.';
+          addLog('⚠️ 이동 중 버킷이 아래로 기울어 흙이 쏟아졌습니다! 다시 굴착하세요.', 'bad');
+          document.getElementById('hudTip').textContent = '이동 중 흙이 쏟아졌습니다! 버킷 입구가 위를 향하게 유지하세요.';
           updateChallengeUI();
+          updateScoopHud();
           return;
         }
-        if (poleMargin < 0 && state.swing < 30) {
-          document.getElementById('hudTip').textContent = `🔴 빨간 선회 라인에 걸림(${Math.round(poleMargin)})! 붐을 먼저 올린 뒤(▼) 우선회(D) 하세요.`;
-        } else if (poleMargin >= 0 && state.swing < 60) {
-          document.getElementById('hudTip').textContent = `🟢 선회 라인 안전 통과 높이(+${Math.round(poleMargin)})! ▶ 우선회(D)로 배토 구역(+62°↑)까지 이동하세요.`;
+      }
+
+      const s = state.challengeStep;
+      const roundNum = Math.min(4, state.truckSoil + 1);
+      const isDeepRound = roundNum >= 3; // 3·4회차는 흙이 파여 깊어졌으므로 암 당기기 필요!
+      const tipInGround = bucketPos.tipHeight <= 14;
+
+      if (s === 0) {
+        // 1단계: A지점(굴착 구역 0°)에서 버킷 투스를 지면에 삽입
+        if (inDigZone && tipInGround) {
+          const angleErr = Math.abs(state.bucket);
+          if (angleErr <= 48) {
+            state.scoopStartedAligned = true;
+            state.scoopEntryFactor = Math.max(0.85, 1 - angleErr / 180);
+            state.scoopArmPulled = false;
+            state.challengeStep = 1;
+            sfxStep();
+            addLog(`🎯 ${roundNum}회차 굴착 지면 진입 완료`, 'good');
+            document.getElementById('hudTip').textContent = isDeepRound
+              ? `${roundNum}회차(깊은 구덩이): 버킷 접기(◀) + 암 당기기(▼)를 함께 써서 85%↑ 채우세요!`
+              : `${roundNum}회차(흙 풍성): 버킷을 깊게 박고 버킷 접기(◀)만으로도 85%↑ 만재 가능!`;
+            updateChallengeUI();
+          } else {
+            document.getElementById('hudTip').textContent = `버킷 각도를 조금 펴서(▶) 투스가 땅을 파고들게 진입하세요.`;
+          }
+        } else if (inDigZone) {
+          document.getElementById('hudTip').textContent = '붐을 내려(▲) 버킷 투스를 A지점 흙 속에 깊숙이 박으세요.';
+        } else {
+          document.getElementById('hudTip').textContent = '좌·우 선회(A/D)하여 정면 A지점(굴착 구역 0°)으로 이동하세요.';
         }
+      } else if (s === 1) {
+        // 2단계: 흙 채우기 — 1·2회차는 버킷 깊이+버킷 접기만으로 만재, 3·4회차는 암 당기기 필요!
+        if (!inDigZone || bucketPos.tipHeight > 36) {
+          if (state.scoopSoilPct >= 85) {
+            state.hasSoil = true;
+            state.challengeStep = 2;
+            state.score += 150;
+            sfxStep();
+            addLog(`🪨 ${roundNum}회차 평적 이상(${Math.round(state.scoopSoilPct)}%) 굴착 성공! (+150점)`, 'good');
+            document.getElementById('hudTip').textContent = '붐을 장애물 위로 올린 뒤 좌·우 어느 쪽이든 선회하여 반대편 배토 구역으로 이동!';
+            updateScoreUI();
+            updateChallengeUI();
+          } else if (state.scoopSoilPct > 0) {
+            document.getElementById('hudTip').textContent = `흙량 ${Math.round(state.scoopSoilPct)}% (평적 85%↑ 권장)! 지면으로 더 깊이 내려 채우세요.`;
+          }
+        } else {
+          const pullingArm = state.leftY > 0.20;
+          const curlingBucket = state.rightX < -0.20;
+          const pushingBoomDown = state.rightY < -0.20;
+          if (pullingArm) state.scoopArmPulled = true;
+
+          // 버킷이 땅에 박히는 깊이(tipHeight가 낮을수록 깊이 박힘)에 따라 흙량 상한 결정
+          const penetration = Math.max(0, 14 - bucketPos.tipHeight); // 지면(0) ~ 최대깊이(-28) -> 14 ~ 42
+          const depthFactor = Math.min(1.0, 0.55 + penetration / 28);
+
+          // 1·2회차: 버킷 깊이 + 버킷 접기만으로 100% 도달 가능!
+          // 3·4회차: 위쪽 흙이 파여서 암 당기기(▼) 없이는 68% 한계, 암 당기기 시 100% 도달!
+          const rawPotential = Math.round(108 * state.scoopEntryFactor * depthFactor);
+          const soilCap = (!isDeepRound || state.scoopArmPulled)
+            ? Math.min(100, rawPotential)
+            : Math.min(68, rawPotential);
+
+          if (curlingBucket || pullingArm || (pushingBoomDown && penetration > 12)) {
+            const fillRate = ((curlingBucket ? 46 : 0) + (pullingArm ? 52 : 0) + (pushingBoomDown ? 26 : 0)) * state.scoopEntryFactor;
+            state.scoopSoilPct = Math.min(soilCap, state.scoopSoilPct + fillRate * dt);
+          }
+
+          if (isDeepRound && !state.scoopArmPulled && state.scoopSoilPct >= 62) {
+            document.getElementById('hudTip').textContent = `${roundNum}회차는 흙이 깊어 68% 한계! 암 당기기(▼)를 함께 써서 85%↑ 채우세요.`;
+          } else if (penetration < 18 && state.scoopSoilPct < 85) {
+            document.getElementById('hudTip').textContent = `붐을 조금 더 내려(▲) 버킷을 깊게 박으면서 버킷을 접으세요(◀)! (현재 ${Math.round(state.scoopSoilPct)}%)`;
+          } else if (state.scoopSoilPct >= 85 && (state.bucket <= -48 || bucketPos.tipHeight > 10)) {
+            state.hasSoil = true;
+            state.challengeStep = 2;
+            state.score += 150;
+            sfxStep();
+            addLog(`🪨 ${roundNum}회차 평적 이상(${Math.round(state.scoopSoilPct)}%) 굴착 성공! (+150점)`, 'good');
+            document.getElementById('hudTip').textContent = '붐을 장애물 위로 올린 뒤 좌·우 어느 쪽이든 선회(A/D)하여 배토 구역 이동!';
+            updateScoreUI();
+            updateChallengeUI();
+          }
+        }
+      } else if (s === 2) {
+        // 3단계: 붐 상승 + 좌/우 어느 쪽이든 선회하여 반대편 배토 구역(±62°~±122°) 도착
+        if (absSwing >= 25 && absSwing <= 62) {
+          if (poleMargin < 0) {
+            document.getElementById('hudTip').textContent = `🔴 B지점 장애물 걸림 위험(${Math.round(poleMargin)})! 붐을 더 올리세요(▼)!`;
+          } else {
+            document.getElementById('hudTip').textContent = `🟢 장애물 안전 통과 높이(+${Math.round(poleMargin)})! 계속 선회하여 배토 구역으로 이동하세요.`;
+          }
+        } else if (absSwing < 25) {
+          document.getElementById('hudTip').textContent = poleMargin >= 0
+            ? `🟢 안전 높이 확보(+${Math.round(poleMargin)})! 좌선회(◀) 또는 우선회(▶)로 배토 구역 이동!`
+            : `먼저 붐을 올려(▼) 장애물 위로 띄운 뒤 좌·우 선회하세요!`;
+        }
+
         if (inDumpZone) {
           state.rightSwingCount++;
           state.challengeStep = 3;
           sfxStep();
-          addLog(`🔄 ▶ 우선회 ${state.rightSwingCount}회 완료! 붐을 내려 배토하세요.`, 'good');
-          document.getElementById('hudTip').textContent = '배토 구역 도착! 붐을 지면 근처까지 내린 뒤(▲) 버킷을 펴서(▶) 배토하세요!';
+          addLog(`🔄 배토 구역 선회 ${state.rightSwingCount}회 도착! 지면 근처로 내려 배토하세요.`, 'good');
+          document.getElementById('hudTip').textContent = 'C지점 배토 구역 도착! 지면 근처로 내려 버킷을 펴거나(▶) 붐·암을 펴서 배토하세요!';
           updateChallengeUI();
         }
       } else if (s === 3) {
-        // 4단계: 지면 근처로 붐 하강 후 버킷 펴서 배토
-        const lowEnoughToDump = bucketPos.tipHeight <= 44;
-        if (inDumpZone && state.bucket >= 6) {
-          spawnDumpParticles(bucketPos.x, bucketPos.y, 28);
-          if (!lowEnoughToDump) {
-            state.examPenalties++;
-            state.score = Math.max(0, state.score - 50);
-            sfxWrong();
-            addLog('⚠️ 감점(-50점): 공중에서 배토했습니다! 지면 근처까지 붐을 내려 배토하세요.', 'bad');
-            document.getElementById('hudTip').textContent = '⚠️ 붐을 지면 근처까지 내린 상태에서 버킷을 펴야 감점이 없습니다!';
-          } else {
-            state.score += 200;
-            sfxCorrect();
-            addLog(`✅ ${state.truckSoil + 1}회 배토 완료! (흙량 ${Math.round(state.scoopSoilPct)}%)`, 'good');
-          }
-          state.examScoopLog.push(Math.round(state.scoopSoilPct));
-          state.hasSoil = false;
-          state.scoopSoilPct = 0;
-          state.scoopArmPulled = false;
-          state.truckSoil++;
-          state.combo++;
-          updateScoreUI();
-
-          if (examMode && state.truckSoil >= 4) {
-            state.challengeStep = 5; // 4회 배토 완료 -> 평탄화 단계
-            document.getElementById('hudTip').textContent = '4회 배토 완료! 이제 버킷 바닥을 지면에 대고 좌우로 훑어 평탄화 작업을 하세요!';
-            updateChallengeUI();
-          } else {
-            state.challengeStep = 4; // ◀ 좌선회 복귀 단계로 명시적 전환!
-            document.getElementById('hudTip').textContent = `${state.truckSoil}회 배토 완료! 붐을 빨간 선회 라인 위로 올린 뒤 ◀ 좌선회(A)로 굴착 구역(0°) 복귀!`;
-            updateChallengeUI();
-          }
+        // 4단계: 배토 구역에서 지면 근처로 하강 후 배토 (자연 낙하 로직 또는 버킷 펴기 완료 시 처리)
+        if (!inDumpZone) {
+          document.getElementById('hudTip').textContent = 'C지점 배토 구역(±62°~±122°) 안에서 배토하세요!';
+        } else if (state.scoopSoilPct <= 12) {
+          completeOneDump(bucketPos, examMode);
+        } else {
+          document.getElementById('hudTip').textContent = '버킷을 펴거나(▶) 붐·암 각도를 조절해 입구를 아래로 기울여 흙을 비우세요!';
         }
       } else if (s === 4) {
-        // 5단계: ◀ 좌선회 복귀 (빨간 선회 라인 위로 붐 올려서 굴착 구역 0° 복귀)
-        if (poleMargin < 0 && state.swing > 54) {
-          document.getElementById('hudTip').textContent = `🔴 빨간 선회 라인 걸림(${Math.round(poleMargin)})! 복귀 전 붐을 먼저 올리고(▼) ◀ 좌선회(A) 하세요.`;
-        } else if (poleMargin >= 0 && state.swing > 22) {
-          document.getElementById('hudTip').textContent = `🟢 안전 높이(+${Math.round(poleMargin)})! ◀ 좌선회(A)로 우측 굴착 구역(0°)까지 복귀하세요.`;
+        // 5단계: 좌/우 어느 쪽이든 선회하여 A지점(굴착 구역 0°) 복귀
+        if (absSwing >= 25 && absSwing <= 62) {
+          if (poleMargin < 0) {
+            document.getElementById('hudTip').textContent = `🔴 B지점 장애물 걸림 위험(${Math.round(poleMargin)})! 복귀 시에도 붐을 올리세요(▼)!`;
+          } else {
+            document.getElementById('hudTip').textContent = `🟢 안전 높이(+${Math.round(poleMargin)})! 정면 A지점(굴착 구역 0°)까지 복귀하세요.`;
+          }
         }
         if (inDigZone) {
           state.leftSwingCount++;
           state.challengeStep = 0;
           sfxStep();
-          addLog(`🔄 ◀ 좌선회 복귀 ${state.leftSwingCount}회 완료! ${state.truckSoil + 1}회차 굴착을 시작하세요.`, 'good');
-          document.getElementById('hudTip').textContent = `굴착 구역 복귀 완료! ${state.truckSoil + 1}회차: 암·버킷 180° 정렬 후 투스를 넣으세요.`;
+          addLog(`🔄 굴착 구역 복귀 ${state.leftSwingCount}회 완료! ${state.truckSoil + 1}회차 굴착을 시작하세요.`, 'good');
+          document.getElementById('hudTip').textContent = `A지점 복귀 완료! ${state.truckSoil + 1}회차 굴착을 진행하세요.`;
           updateChallengeUI();
         }
       } else if (s === 5 && examMode) {
-        // 6단계: 평탄화 작업 — 배토 구역(+56° 이상)에서 버킷을 지면과 수평(-45~+15도)으로 대고 훑기
-        const flatBucket = state.bucket >= -45 && state.bucket <= 15;
-        const onGround = bucketPos.tipHeight <= 24;
-        if (state.swing >= 56 && flatBucket && onGround) {
+        // 6단계: 평탄화 작업 — 배토 구역(±60° 이상)에서 버킷 바닥을 지면에 대고 좌우로 훑기
+        const flatBucket = state.bucket >= -55 && state.bucket <= 15;
+        const onGround = bucketPos.tipHeight <= 22 && bucketPos.tipHeight >= -18;
+        if (absSwing >= 60 && flatBucket && onGround) {
           if (state.narashiLastX !== null) {
             const moved = Math.abs(bucketPos.x - state.narashiLastX);
-            if (moved > 0.4) {
-              state.narashiPct = Math.min(100, state.narashiPct + moved * 0.48);
+            if (moved > 0.35) {
+              state.narashiPct = Math.min(100, state.narashiPct + moved * 0.55);
             }
           }
           state.narashiLastX = bucketPos.x;
           if (state.narashiPct >= 100) {
-            finishLicenseExam(true, '');
+            state.challengeStep = 6;
+            sfxStep();
+            addLog('📏 평탄화(나라시) 100% 완료! 이제 버킷 투스를 지면에 닿게 내려놓으세요.', 'good');
+            document.getElementById('hudTip').textContent = '평탄화 완료! 그 지점에 버킷 투스가 지면에 닿도록 내려놓으면 시험이 종료됩니다.';
+            updateChallengeUI();
           }
         } else {
           state.narashiLastX = null;
+        }
+      } else if (s === 6 && examMode) {
+        // 7단계(실기 최종 요구사항): 평탄화 완료 후 그 지점에 버킷투스가 지면에 닿도록 내려놓으면 종료!
+        const teethTouchGround = bucketPos.tipHeight <= 4 && bucketPos.tipHeight >= -14;
+        if (absSwing >= 60 && teethTouchGround) {
+          finishLicenseExam(true, '');
+        } else {
+          document.getElementById('hudTip').textContent = '마무리: 배토 구역 지면에 버킷 투스가 닿도록 붐을 살짝 내려놓으세요!';
         }
       }
       updateScoopHud();
@@ -1787,12 +1865,13 @@
       const mm = Math.floor(usedSec / 60);
       const ss = String(usedSec % 60).padStart(2, '0');
 
+      const hasHalfOrLess = state.examScoopLog.some(p => p <= 50); // 실격 사유: 1/2 이하 배토
       const allScoopsFull = state.examScoopLog.length >= 4 && state.examScoopLog.every(p => p >= 85);
       const lineDeduct = state.examLineHits * 15;
       const swingDeduct = state.examSwingFaults * 10;
-      const scoopDeduct = allScoopsFull ? 0 : 20;
+      const scoopDeduct = hasHalfOrLess ? 40 : (allScoopsFull ? 0 : 15);
       const finalPts = Math.max(0, (completed ? 100 : 40) - lineDeduct - swingDeduct - scoopDeduct);
-      const passed = completed && allScoopsFull && finalPts >= 60;
+      const passed = completed && !hasHalfOrLess && allScoopsFull && finalPts >= 60;
 
       if (passed) sfxCorrect(); else sfxWrong();
 
@@ -1801,8 +1880,8 @@
         ? (isEval ? '🎉 수행평가(굴착·배토·평탄화) 통과!' : '🎉 굴착기 운전기능사 실기 합격!')
         : (isEval ? '📋 수행평가 완료 (보완 필요)' : '❌ 불합격 (보완 필요)');
       document.getElementById('licResSub').textContent = passed
-        ? '4분 이내 4회 만재(85%↑) 굴착·배토(우선회/좌선회 왕복), 평탄화 기준을 모두 통과했습니다.'
-        : (failReason || '제한선·선회 감점 또는 흙량 기준 미달로 보완이 필요합니다.');
+        ? '4분 이내 4회 평적 이상(85%↑) 굴착·배토, 평탄화 및 버킷 투스 지면 접지 기준을 모두 통과했습니다.'
+        : (failReason || (hasHalfOrLess ? '실기 유의사항 위반: 굴착 후 버켓 흙량이 1/2(50%) 이하로 배토된 회차가 있습니다.' : '장애물 접촉 감점 또는 평적(85%↑) 흙량 기준 미달로 보완이 필요합니다.'));
       document.getElementById('licResScore').textContent = `${finalPts}점`;
       document.getElementById('licResTime').textContent = `${mm}:${ss}`;
       const vEl = document.getElementById('licResVerdict');
@@ -1813,12 +1892,11 @@
         ? state.examScoopLog.map((p, i) => `${i+1}회:${p}%`).join(', ')
         : '미완료';
       document.getElementById('licResChecklist').innerHTML = `
-        <div>• <strong>제한 시간 (4분):</strong> ${completed ? `통과 (${mm}분 ${ss}초)` : '초과'}</div>
-        <div>• <strong>4회 굴착·배토 왕복:</strong> 우선회 ${state.rightSwingCount}회 · 배토 ${state.truckSoil}/4회 · 좌선회 복귀 ${state.leftSwingCount}회</div>
-        <div>• <strong>4회 흙량 (85%↑ 만재):</strong> ${allScoopsFull ? '적합 ✅' : '부족 ❌'} (${scoopText})</div>
-        <div>• <strong>제한선 이탈 (굴착선·오버스윙):</strong> ${state.examLineHits}회 ${state.examLineHits === 0 ? '✅' : `⚠️ (-${lineDeduct}점 감점)`}</div>
-        <div>• <strong>빨간 선회 라인 접촉:</strong> ${state.examSwingFaults}회 ${state.examSwingFaults === 0 ? '✅' : `⚠️ (-${swingDeduct}점 감점)`}</div>
-        <div>• <strong>마무리 평탄화 작업:</strong> ${Math.round(state.narashiPct)}% ${state.narashiPct >= 100 ? '✅' : '❌'}</div>
+        <div>• <strong>표준시간 (4분 이내):</strong> ${completed ? `통과 (${mm}분 ${ss}초)` : '초과'}</div>
+        <div>• <strong>4회 굴착·배토 및 투스 접지:</strong> 배토 ${state.truckSoil}/4회 · 평탄화 ${Math.round(state.narashiPct)}% · 투스 지면 접지 ${completed ? '완료 ✅' : '미완료'}</div>
+        <div>• <strong>4회 흙량 (평적 85%↑ / 1/2이하 실격):</strong> ${hasHalfOrLess ? '1/2 이하 발생 ❌' : (allScoopsFull ? '평적 이상 적합 ✅' : '일부 평적 미달 ⚠️')} (${scoopText})</div>
+        <div>• <strong>굴착제한선·오버스윙 이탈:</strong> ${state.examLineHits}회 ${state.examLineHits === 0 ? '✅' : `⚠️ (-${lineDeduct}점 감점)`}</div>
+        <div>• <strong>B지점 장애물(폴·줄) 접촉:</strong> ${state.examSwingFaults}회 ${state.examSwingFaults === 0 ? '✅' : `⚠️ (-${swingDeduct}점 감점)`}</div>
         ${isEval ? '<div class="pt-1.5 text-emerald-400 font-bold">✅ 교사용 수행평가 관리함에 결과가 자동 저장되었습니다.</div>' : ''}
       `;
 
@@ -1829,14 +1907,15 @@
 
       if (isEval || state.studentId) {
         const weakList = [];
-        if (!allScoopsFull) weakList.push('85%↑ 만재 굴착 부족');
+        if (hasHalfOrLess) weakList.push('흙량 1/2 이하 배토');
+        else if (!allScoopsFull) weakList.push('평적(85%↑) 굴착 부족');
         if (state.examLineHits > 0) weakList.push(`제한선 이탈(${state.examLineHits}회)`);
-        if (state.examSwingFaults > 0) weakList.push(`선회 라인 접촉(${state.examSwingFaults}회)`);
+        if (state.examSwingFaults > 0) weakList.push(`B지점 장애물 접촉(${state.examSwingFaults}회)`);
         if (state.narashiPct < 100) weakList.push('평탄화 미완료');
         const weakText = weakList.length ? weakList.join(', ') : '없음(전 영역 우수)';
-        const itemSummary = `시간:${mm}:${ss} | 배토:${state.truckSoil}/4(${scoopText}) | 우선회:${state.rightSwingCount}·좌선회:${state.leftSwingCount} | 평탄화:${Math.round(state.narashiPct)}% | 제한선:${state.examLineHits}회 | 선회접촉:${state.examSwingFaults}회`;
+        const itemSummary = `시간:${mm}:${ss} | 배토:${state.truckSoil}/4(${scoopText}) | 평탄화:${Math.round(state.narashiPct)}% | 제한선:${state.examLineHits}회 | 장애물접촉:${state.examSwingFaults}회`;
         const seteuk = passed
-          ? `굴착기 실기 시뮬레이션에서 제한 시간(${mm}분 ${ss}초) 내에 85% 이상 만재 굴착·배토 4회 왕복(우선회·좌선회)과 평탄화 작업을 안전선 접촉 없이 수행하며 실무 조작 역량을 입증함.`
+          ? `굴착기운전기능사 실기 기준에 맞춰 제한 시간(${mm}분 ${ss}초) 내에 평적 이상(85%↑) 4회 굴착·배토, 장애물 안전 통과, 평탄화 및 버킷 투스 지면 접지 마무리까지 정확히 수행하며 실무 조작 역량을 입증함.`
           : `굴착기 굴착·배토·평탄화 평가(${finalPts}점)에 참여하여 복합 레버 조작을 실습하였으며, ${weakText} 영역을 보완하며 작업 정밀도를 향상시킴.`;
         addAssessmentRecord('굴착·배토·평탄화 평가', finalPts, `${passed ? '합격' : '미달'} · ${mm}:${ss} · 배토 ${state.truckSoil}/4 · 평탄화 ${Math.round(state.narashiPct)}%`, weakText, itemSummary, seteuk);
       }
@@ -1866,6 +1945,35 @@
     }
     window.addEventListener('resize', resizeCanvas);
 
+    function computeKinematicsHeights(boomDeg, armDeg, bucketDeg) {
+      const L_BOOM = 150;
+      const L_ARM = 95;
+      const L_BUCKET = 46;
+      const boomPivotY = -35;
+      const radBoom = (-boomDeg * Math.PI) / 180;
+      const radArm = radBoom + (-armDeg * Math.PI) / 180;
+      const radBucket = radArm + (-bucketDeg * Math.PI) / 180;
+
+      const boomEndY = boomPivotY + Math.sin(radBoom) * L_BOOM;
+      const armEndY = boomEndY + Math.sin(radArm) * L_ARM;
+      const bucketTipY = armEndY + Math.sin(radBucket) * L_BUCKET;
+
+      const bPts = [
+        [0, -10], [14, -22], [32, -20], [L_BUCKET, -6], [L_BUCKET, 4], [16, 10], [0, 8]
+      ];
+      let lowestY = -9999;
+      for (const [blx, bly] of bPts) {
+        const wy = armEndY + blx * Math.sin(radBucket) + bly * Math.cos(radBucket);
+        if (wy > lowestY) lowestY = wy;
+      }
+
+      return {
+        tipHeight: 30 - bucketTipY,
+        bottomHeight: 30 - lowestY,
+        radBucket
+      };
+    }
+
     function updatePhysics(dt) {
       if ((state.mode === 'drill' || state.mode === 'lever_exam') && state.returningToDefault) {
         const lerpRate = Math.min(1, dt * 6);
@@ -1890,21 +1998,51 @@
       if (state.swing > 180) state.swing -= 360;
       if (state.swing < -180) state.swing += 360;
 
+      const prevKin = computeKinematicsHeights(state.boom, state.arm, state.bucket);
+      const prevMinH = Math.min(prevKin.tipHeight, prevKin.bottomHeight);
+      const inGround = prevMinH < 0;
+
+      // 지면에 버킷이 닿으면 단단한 흙의 저항(Soil Resistance)으로 하강·관입 속도 20%로 감속!
+      const soilResist = inGround ? 0.22 : 1.0;
+
       // Hyundai HX60A Real Hydraulic Limits: Arm -145°(inner 35°) to -35°(inner 145°)
-      state.arm += (-state.leftY) * armSpeed * dt;
+      state.arm += (-state.leftY) * armSpeed * dt * (inGround ? 0.55 : 1.0);
       state.arm = Math.max(HYDRAULIC_LIMITS.armMin, Math.min(HYDRAULIC_LIMITS.armMax, state.arm));
 
       // Hyundai HX60A Real Hydraulic Limits: Boom -18° to +62°
-      state.boom += state.rightY * boomSpeed * dt;
+      const boomFactor = (inGround && state.rightY < 0) ? soilResist : 1.0;
+      state.boom += state.rightY * boomSpeed * dt * boomFactor;
       state.boom = Math.max(HYDRAULIC_LIMITS.boomMin, Math.min(HYDRAULIC_LIMITS.boomMax, state.boom));
 
       // Hyundai HX60A Real Hydraulic Limits: Bucket -130° to +45°
-      state.bucket += state.rightX * bucketSpeed * dt;
+      state.bucket += state.rightX * bucketSpeed * dt * (inGround ? 0.65 : 1.0);
       state.bucket = Math.max(HYDRAULIC_LIMITS.bucketMin, Math.min(HYDRAULIC_LIMITS.bucketMax, state.bucket));
+
+      // 물리적 지반 바닥 충돌 제한: 삽이 땅속으로 무한대로 들어가지 않도록 회차별 구덩이 바닥 깊이에서 정지!
+      const absSwing = Math.abs(state.swing);
+      const inDigOrDump = absSwing <= 24 || (absSwing >= 60 && absSwing <= 125);
+      const roundIdx = Math.min(4, state.truckSoil + 1);
+      // 1회차(-10) -> 2회차(-15) -> 3회차(-21) -> 4회차(-27), 일반 맨땅(-5)
+      const maxDigDepth = isExcavationMode()
+        ? (inDigOrDump ? -(5 + roundIdx * 5.5) : -5)
+        : -12;
+
+      const curKin = computeKinematicsHeights(state.boom, state.arm, state.bucket);
+      const curMinH = Math.min(curKin.tipHeight, curKin.bottomHeight);
+      if (curMinH < maxDigDepth) {
+        // 구덩이 바닥(원지반)에 닿으면 더 이상 아래로 뚫리지 않도록 붐 각도 미세 보정
+        const deficit = maxDigDepth - curMinH;
+        state.boom = Math.min(HYDRAULIC_LIMITS.boomMax, state.boom + deficit * 0.48);
+      }
+
+      // 붐·암·버킷 합산 월드 기울기 (local open mouth normal (0,+1) rotated by radBucket => world Y = cos(radBucket))
+      const finalKin = computeKinematicsHeights(state.boom, state.arm, state.bucket);
+      state.bucketMouthDown = Math.cos(finalKin.radBucket); // -1 = 입구 하늘향함, 0 = 수평, +1 = 입구 땅향함
+      state.worldBucketDeg = Math.round(-(finalKin.radBucket * 180) / Math.PI);
 
       // Update falling soil particles
       if (state.soilParticles.length > 0) {
-        const groundY = canvas.height * 0.80;
+        const groundY = canvas.height * 0.78;
         for (let i = state.soilParticles.length - 1; i >= 0; i--) {
           const p = state.soilParticles[i];
           p.vy += 420 * dt;
@@ -1928,7 +2066,7 @@
       const pct = Math.round(state.scoopSoilPct);
       document.getElementById('telSoil').textContent = state.hasSoil
         ? `버킷 상태: 흙 만재 (${pct}%) 🪨`
-        : (pct > 0 ? `버킷 상태: 굴착 중 (${pct}% / 85%↑ 필요)` : '버킷 상태: 비어 있음');
+        : (pct > 0 ? `버킷 상태: 굴착 중 (${pct}% / 평적 85%↑)` : '버킷 상태: 비어 있음');
     }
 
     function drawExcavator(dt = 0.016) {
@@ -1937,9 +2075,10 @@
       ctx.clearRect(0, 0, w, h);
 
       const isDualStage = isExcavationMode();
-      const groundY = h * 0.80;
+      // 상단 슬림 HUD와 하단 텔레메트리 바를 고려해 굴착기와 작업 구역이 가려지지 않도록 지면 높이 최적화
+      const groundY = isDualStage ? (h * 0.78) : (h * 0.80);
 
-      // Sky gradient (FIXED - never scrolls horizontally so no forward-driving illusion!)
+      // Sky gradient (FIXED - never scrolls horizontally)
       const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
       skyGrad.addColorStop(0, '#0b132b');
       skyGrad.addColorStop(1, '#1e293b');
@@ -1964,80 +2103,114 @@
       ctx.fillStyle = '#5c4033';
       ctx.fillRect(0, groundY, w, 6);
 
-      // Central Fixed Base Position in Dual-Stage Modes (3, 4, 평가3)
+      // Central Fixed Base Position & Safe Scale (전체화면/일반화면 모두 굴착기·작업구역 가림 없음)
       const baseX = isDualStage ? (w * 0.50) : (w * 0.28);
       const baseY = groundY;
       const scale = isDualStage
-        ? Math.min(w / 700, h / 360, 1.25)
+        ? Math.min(w / 720, (h - 70) / 340, 1.22)
         : Math.min(w / 530, h / 320, 1.45);
 
-      // Draw Fixed Dual-Side Work Zones (Right = Digging 0°, Center = Swing Pole +45°, Left = Dump/Leveling +90°)
+      // Draw Fixed Dual-Side Work Zones:
+      // Right = A지점 굴착 구역 (0°), Center = B지점 장애물 (26°~60°), Left = C지점 배토·평탄화 구역 (좌/우 ±62°~±122°)
       if (isDualStage) {
-        const digStartX = baseX + 120 * scale;
+        const digStartX = baseX + 118 * scale;
         const digLimitX = baseX + DIG_LIMIT_LOCAL_X * scale;
         const digCenterX = (digStartX + digLimitX) / 2;
 
-        const dumpRightX = baseX - 120 * scale;
+        const dumpRightX = baseX - 118 * scale;
         const dumpLeftX = baseX - DIG_LIMIT_LOCAL_X * scale;
         const dumpCenterX = (dumpRightX + dumpLeftX) / 2;
 
-        const poleX = baseX + 8 * scale;
+        const poleX = baseX + 6 * scale;
         const poleTopY = groundY - POLE_HEIGHT_UNIT * scale;
+
+        const absSwing = Math.abs(state.swing);
+        const inObstacleAngle = absSwing >= 26 && absSwing <= 60;
 
         ctx.save();
 
-        // 1) RIGHT: 굴착 구역 (0° 정면)
-        ctx.fillStyle = '#78350f';
-        ctx.beginPath();
-        ctx.moveTo(digStartX, groundY);
-        ctx.quadraticCurveTo(digCenterX, groundY - 34 * scale, digLimitX - 6 * scale, groundY);
-        ctx.closePath();
-        ctx.fill();
+        // 1) RIGHT: A지점 굴착 구역 (0° 정면) — 퍼낼수록 흙 언덕이 낮아지고 구덩이가 파임!
+        const liveScoopProgress = (state.truckSoil + (state.scoopSoilPct / 100) * 0.35) / 4;
+        const digRemain = Math.max(0, 1 - liveScoopProgress);
 
-        ctx.strokeStyle = Math.abs(state.swing) <= 22 ? '#facc15' : 'rgba(250, 204, 21, 0.45)';
+        // 파여 들어간 구덩이 단면 (회차가 늘수록 깊어짐)
+        const dugDepth = (1 - digRemain) * 24 * scale;
+        if (dugDepth > 1.5) {
+          ctx.fillStyle = '#26170e';
+          ctx.beginPath();
+          ctx.moveTo(digStartX + 6 * scale, groundY);
+          ctx.quadraticCurveTo(digCenterX, groundY + dugDepth, digLimitX - 8 * scale, groundY);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 남아 있는 흙 언덕 (처음엔 수북, 4회차엔 거의 평평하게 소진)
+        if (digRemain > 0.04) {
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath();
+          ctx.moveTo(digStartX + 4 * scale, groundY);
+          ctx.quadraticCurveTo(digCenterX, groundY - 38 * digRemain * scale, digLimitX - 6 * scale, groundY);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = absSwing <= 22 ? '#facc15' : 'rgba(250, 204, 21, 0.45)';
         ctx.lineWidth = 2;
         ctx.setLineDash([5, 4]);
-        ctx.strokeRect(digStartX, groundY - 36 * scale, (digLimitX - digStartX), 42 * scale);
+        ctx.strokeRect(digStartX, groundY - 38 * scale, (digLimitX - digStartX), 44 * scale);
         ctx.setLineDash([]);
 
-        // 가상 굴착제한선 (우측 끝 붉은 선)
+        // 굴착제한선 (우측 끝 붉은 선)
         ctx.strokeStyle = '#ef4444';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(digLimitX, groundY - 68 * scale);
+        ctx.moveTo(digLimitX, groundY - 64 * scale);
         ctx.lineTo(digLimitX, groundY + 10);
         ctx.stroke();
         ctx.fillStyle = '#fca5a5';
         ctx.font = 'bold 10px Noto Sans KR';
         ctx.textAlign = 'center';
-        ctx.fillText('🚫 굴착제한선', digLimitX - 4, groundY - 74 * scale);
+        ctx.fillText('🚫 굴착제한선', digLimitX - 4, groundY - 70 * scale);
 
         ctx.fillStyle = '#fde047';
         ctx.font = 'bold 12px Noto Sans KR';
         ctx.textAlign = 'center';
-        ctx.fillText('🪨 굴착 구역 (정면 0°)', digCenterX, groundY + 24);
+        ctx.fillText(`🪨 A지점 굴착 구역 (잔여토사 ${Math.round(digRemain * 100)}%)`, digCenterX, groundY + 23);
 
-        // 2) LEFT: 배토·평탄화 구역 (+62° ~ +90° 반대편)
-        const pileH = Math.min(4, state.truckSoil) * 11 * scale * (1 - (state.narashiPct / 135));
-        ctx.fillStyle = state.swing >= 60 ? 'rgba(16, 185, 129, 0.20)' : 'rgba(16, 185, 129, 0.09)';
-        ctx.fillRect(dumpLeftX, groundY - 40 * scale, (dumpRightX - dumpLeftX), 44 * scale);
-        ctx.strokeStyle = state.swing >= 60 ? '#34d399' : 'rgba(52, 211, 153, 0.45)';
+        // 2) LEFT: C지점 배토·평탄화 구역 — 처음엔 비어 있는 구덩이, 배토할수록 흙이 차오름!
+        const pitDepth = 22 * scale;
+        ctx.fillStyle = '#26170e'; // 비어 있는 구덩이 내부
+        ctx.beginPath();
+        ctx.moveTo(dumpLeftX + 10 * scale, groundY);
+        ctx.quadraticCurveTo(dumpCenterX, groundY + pitDepth, dumpRightX - 10 * scale, groundY);
+        ctx.closePath();
+        ctx.fill();
+
+        const inDumpVisual = absSwing >= 62 && absSwing <= 122;
+        ctx.fillStyle = inDumpVisual ? 'rgba(16, 185, 129, 0.16)' : 'rgba(16, 185, 129, 0.07)';
+        ctx.fillRect(dumpLeftX, groundY - 36 * scale, (dumpRightX - dumpLeftX), 40 * scale);
+        ctx.strokeStyle = inDumpVisual ? '#34d399' : 'rgba(52, 211, 153, 0.45)';
         ctx.lineWidth = 2;
         ctx.setLineDash([5, 4]);
-        ctx.strokeRect(dumpLeftX, groundY - 40 * scale, (dumpRightX - dumpLeftX), 44 * scale);
+        ctx.strokeRect(dumpLeftX, groundY - 36 * scale, (dumpRightX - dumpLeftX), 40 * scale);
         ctx.setLineDash([]);
 
         if (state.truckSoil > 0) {
+          const fillRatio = Math.min(1, state.truckSoil / 4);
+          const moundPeak = state.narashiPct >= 100
+            ? 2 * scale
+            : (fillRatio * 18 * scale * (1 - state.narashiPct / 115));
+          const pitCurrentBottom = pitDepth * (1 - fillRatio * 0.85);
           ctx.fillStyle = '#92400e';
           ctx.beginPath();
           ctx.moveTo(dumpLeftX + 10 * scale, groundY);
           if (state.narashiPct >= 100) {
-            ctx.lineTo(dumpLeftX + 16 * scale, groundY - 12 * scale);
-            ctx.lineTo(dumpRightX - 16 * scale, groundY - 12 * scale);
+            ctx.lineTo(dumpLeftX + 14 * scale, groundY - 3 * scale);
+            ctx.lineTo(dumpRightX - 14 * scale, groundY - 3 * scale);
           } else {
-            ctx.quadraticCurveTo(dumpCenterX, groundY - pileH - 12 * scale, dumpRightX - 10 * scale, groundY);
+            ctx.quadraticCurveTo(dumpCenterX, groundY + pitCurrentBottom - moundPeak, dumpRightX - 10 * scale, groundY);
           }
-          ctx.lineTo(dumpRightX - 10 * scale, groundY);
+          ctx.quadraticCurveTo(dumpCenterX, groundY + pitDepth, dumpLeftX + 10 * scale, groundY);
           ctx.closePath();
           ctx.fill();
         }
@@ -2045,25 +2218,22 @@
         ctx.font = 'bold 12px Noto Sans KR';
         ctx.textAlign = 'center';
         ctx.fillText(
-          state.challengeStep === 5 ? '📏 배토 구역 (평탄화 작업!)' : '📦 반대편 배토 구역 (+62°~90°)',
+          state.challengeStep >= 5 ? '📏 C지점 평탄화 & 투스 접지' : `📦 C지점 배토 구덩이 (채움 ${state.truckSoil}/4)`,
           dumpCenterX,
-          groundY + 24
+          groundY + 23
         );
 
-        // 3) CENTER FOREGROUND: 빨간 선회 제한 라인 & 위험 구역 (걸리면 실격/감점!)
-        const inPoleAngle = state.swing >= 30 && state.swing <= 54;
-        const isDangerLow = state.lastBucketMargin < 0;
-        const zoneHalfW = 125 * scale;
+        // 3) CENTER FOREGROUND: B지점 장애물(빨간 선회 라인) — 실제 장애물 통과 각도(26°~60°)에서만 활성 경고!
+        const isDangerLow = inObstacleAngle && (state.lastBucketMargin < 0);
+        const zoneHalfW = 118 * scale;
 
-        // 위험 구역 반투명 빨간 빗금 배경 (빨간선 아래 = 접촉 시 사망/감점 구역)
-        ctx.fillStyle = (inPoleAngle && isDangerLow)
-          ? 'rgba(239, 68, 68, 0.38)'
-          : (isDangerLow ? 'rgba(239, 68, 68, 0.16)' : 'rgba(239, 68, 68, 0.08)');
+        ctx.fillStyle = isDangerLow
+          ? 'rgba(239, 68, 68, 0.34)'
+          : (inObstacleAngle ? 'rgba(239, 68, 68, 0.14)' : 'rgba(239, 68, 68, 0.05)');
         ctx.fillRect(baseX - zoneHalfW, poleTopY, zoneHalfW * 2, groundY - poleTopY);
 
-        // 굵은 빨간 선회 제한 라인 (가로 전체)
-        ctx.strokeStyle = isDangerLow ? '#ef4444' : 'rgba(239, 68, 68, 0.85)';
-        ctx.lineWidth = isDangerLow ? 3.5 : 2.5;
+        ctx.strokeStyle = isDangerLow ? '#ef4444' : (inObstacleAngle ? 'rgba(239, 68, 68, 0.90)' : 'rgba(239, 68, 68, 0.45)');
+        ctx.lineWidth = isDangerLow ? 3.5 : 2;
         ctx.setLineDash([8, 5]);
         ctx.beginPath();
         ctx.moveTo(baseX - zoneHalfW, poleTopY);
@@ -2071,90 +2241,89 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // 선회 폴 기둥 (빨강/검정 경고 스트라이프)
+        // 선회 폴 기둥
         ctx.strokeStyle = '#ef4444';
-        ctx.lineWidth = 6;
+        ctx.lineWidth = 5;
         ctx.beginPath();
         ctx.moveTo(poleX, poleTopY);
         ctx.lineTo(poleX, groundY + 4);
         ctx.stroke();
         ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 6;
-        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 5;
+        ctx.setLineDash([5, 5]);
         ctx.beginPath();
         ctx.moveTo(poleX, poleTopY);
         ctx.lineTo(poleX, groundY + 4);
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // 폴 상단 빨간 경광등 캡
         ctx.fillStyle = '#ef4444';
         ctx.beginPath();
-        ctx.arc(poleX, poleTopY, 6, 0, Math.PI * 2);
+        ctx.arc(poleX, poleTopY, 5.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#fecaca';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
 
         ctx.fillStyle = '#fca5a5';
         ctx.font = 'bold 10px Noto Sans KR';
         ctx.textAlign = 'center';
-        const lineLabel = (state.mode === 'challenge' && !state.practiceDisqualify)
-          ? '⚠️ 빨간 선회 라인 (실격 OFF · 접촉 경고)'
-          : '🚨 빨간 선회 라인 (아래로 걸리면 실격/감점!)';
-        ctx.fillText(lineLabel, poleX, poleTopY - 11);
+        ctx.fillText('🚨 B지점 장애물 (선회 통과 시 높이 주의)', poleX, poleTopY - 9);
 
-        // 4) Top Center Swing Compass Bar (제자리 회전 각도 직관 표시)
+        // 4) Top Center Symmetric Swing Compass Bar (좌선회 -90° / 정면 굴착 0° / 우선회 +90° 모두 표시)
         const barW = Math.min(340, w * 0.42);
         const barX = w * 0.50 - barW / 2;
-        const barY = 16;
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        const barY = 58;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
         ctx.strokeStyle = '#334155';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(barX, barY, barW, 26, 8);
+        ctx.roundRect(barX, barY, barW, 24, 8);
         ctx.fill();
         ctx.stroke();
 
-        const degToBarX = (deg) => barX + 14 + ((Math.max(-40, Math.min(105, deg)) + 40) / 145) * (barW - 28);
-        // Safe zone highlight
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
-        ctx.fillRect(degToBarX(-22), barY + 4, degToBarX(22) - degToBarX(-22), 18);
+        const degToBarX = (deg) => barX + 12 + ((Math.max(-135, Math.min(135, deg)) + 135) / 270) * (barW - 24);
+        // Left Dump (-122 to -62), Center Dig (-22 to +22), Right Dump (+62 to +122)
         ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
-        ctx.fillRect(degToBarX(60), barY + 4, degToBarX(95) - degToBarX(60), 18);
-        // Red limit ticks (-30°, +95°)
+        ctx.fillRect(degToBarX(-122), barY + 4, degToBarX(-62) - degToBarX(-122), 16);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+        ctx.fillRect(degToBarX(-22), barY + 4, degToBarX(22) - degToBarX(-22), 16);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
+        ctx.fillRect(degToBarX(62), barY + 4, degToBarX(122) - degToBarX(62), 16);
+
+        // Red limit ticks (-130°, +130°)
         ctx.strokeStyle = '#ef4444';
         ctx.lineWidth = 2;
-        [-30, 95].forEach(d => {
+        [-130, 130].forEach(d => {
           const lx = degToBarX(d);
-          ctx.beginPath(); ctx.moveTo(lx, barY + 2); ctx.lineTo(lx, barY + 24); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(lx, barY + 2); ctx.lineTo(lx, barY + 22); ctx.stroke();
         });
-        // Pole tick (+42°)
+        // Pole ticks (-42°, +42°)
         ctx.strokeStyle = '#facc15';
-        ctx.beginPath(); ctx.moveTo(degToBarX(42), barY + 3); ctx.lineTo(degToBarX(42), barY + 23); ctx.stroke();
-        // Labels
+        [-42, 42].forEach(d => {
+          const px = degToBarX(d);
+          ctx.beginPath(); ctx.moveTo(px, barY + 3); ctx.lineTo(px, barY + 21); ctx.stroke();
+        });
+
         ctx.fillStyle = '#cbd5e1';
         ctx.font = 'bold 9px Noto Sans KR';
         ctx.textAlign = 'center';
-        ctx.fillText('굴착 0°', degToBarX(0), barY + 16);
-        ctx.fillText('폴', degToBarX(42), barY + 16);
-        ctx.fillText('배토 80°', degToBarX(78), barY + 16);
-        // Current pointer
+        ctx.fillText('배토(좌)', degToBarX(-92), barY + 15);
+        ctx.fillText('굴착 0°', degToBarX(0), barY + 15);
+        ctx.fillText('배토(우)', degToBarX(92), barY + 15);
+
         const curX = degToBarX(state.swing);
-        ctx.fillStyle = (state.swing < -30 || state.swing > 95) ? '#ef4444' : '#38bdf8';
+        ctx.fillStyle = absSwing > 130 ? '#ef4444' : '#38bdf8';
         ctx.beginPath();
-        ctx.moveTo(curX, barY + 25);
-        ctx.lineTo(curX - 5, barY + 32);
-        ctx.lineTo(curX + 5, barY + 32);
+        ctx.moveTo(curX, barY + 23);
+        ctx.lineTo(curX - 5, barY + 30);
+        ctx.lineTo(curX + 5, barY + 30);
         ctx.closePath();
         ctx.fill();
 
-        // 5) 4회 굴착·배토 왕복(우선회/좌선회) 상태 스트립
-        const stripY = barY + 38;
+        // 5) 4회 굴착·배토·평탄화 상태 칩 스트립
+        const stripY = barY + 34;
         const examModeStrip = isExamScoringMode();
         const rounds = examModeStrip ? [1, 2, 3, 4] : [1];
-        const chipW = 48;
-        const totalStripW = rounds.length * (chipW + 6) + (examModeStrip ? 62 : 0);
+        const chipW = 46;
+        const totalStripW = rounds.length * (chipW + 5) + (examModeStrip ? 60 : 0);
         let sx = w * 0.50 - totalStripW / 2;
 
         rounds.forEach((rn) => {
@@ -2164,46 +2333,29 @@
           ctx.strokeStyle = done ? '#34d399' : (active ? '#fde047' : '#334155');
           ctx.lineWidth = 1.2;
           ctx.beginPath();
-          ctx.roundRect(sx, stripY, chipW, 20, 6);
+          ctx.roundRect(sx, stripY, chipW, 19, 6);
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = (done || active) ? '#0f172a' : '#94a3b8';
           ctx.font = 'bold 10px Noto Sans KR';
           ctx.textAlign = 'center';
           ctx.fillText(done ? `${rn}회 ✅` : `${rn}회차`, sx + chipW / 2, stripY + 13);
-          sx += chipW + 6;
+          sx += chipW + 5;
         });
         if (examModeStrip) {
           const pDone = state.narashiPct >= 100;
-          const pAct = state.challengeStep === 5;
+          const pAct = state.challengeStep >= 5;
           ctx.fillStyle = pDone ? 'rgba(16, 185, 129, 0.85)' : (pAct ? 'rgba(56, 189, 248, 0.90)' : 'rgba(15, 23, 42, 0.78)');
           ctx.strokeStyle = pDone ? '#34d399' : (pAct ? '#7dd3fc' : '#334155');
           ctx.lineWidth = 1.2;
           ctx.beginPath();
-          ctx.roundRect(sx, stripY, 58, 20, 6);
+          ctx.roundRect(sx, stripY, 56, 19, 6);
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = (pDone || pAct) ? '#0f172a' : '#94a3b8';
           ctx.font = 'bold 10px Noto Sans KR';
           ctx.textAlign = 'center';
-          ctx.fillText(pDone ? '평탄화✅' : '평탄화', sx + 29, stripY + 13);
-        }
-
-        // 현재 선회 방향 대형 안내 배지 (▶ 우선회 이동 vs ◀ 좌선회 복귀)
-        if (state.challengeStep === 2 || state.challengeStep === 4) {
-          const dirY = stripY + 26;
-          const isRight = state.challengeStep === 2;
-          const dirText = isRight
-            ? `▶ 우선회(D)로 배토 구역 이동 (${Math.min(4, state.truckSoil + 1)}회차)`
-            : `◀ 좌선회(A)로 굴착 구역 복귀 (${state.truckSoil}회 배토 완료)`;
-          ctx.fillStyle = isRight ? 'rgba(16, 185, 129, 0.90)' : 'rgba(56, 189, 248, 0.90)';
-          ctx.beginPath();
-          ctx.roundRect(w * 0.50 - 122, dirY, 244, 22, 8);
-          ctx.fill();
-          ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 11px Noto Sans KR';
-          ctx.textAlign = 'center';
-          ctx.fillText(dirText, w * 0.50, dirY + 15);
+          ctx.fillText(pDone ? '평탄화✅' : '평탄화', sx + 28, stripY + 13);
         }
 
         ctx.restore();
@@ -2229,7 +2381,7 @@
       ctx.fill();
       ctx.stroke();
 
-      // Track rollers (fixed undercarriage)
+      // Track rollers
       ctx.fillStyle = '#64748b';
       for (let rx = -50; rx <= 50; rx += 25) {
         ctx.beginPath();
@@ -2240,7 +2392,7 @@
       // Swing direction badge above cab
       if (Math.abs(state.swing) > 2 || Math.abs(state.leftX) > 0.2) {
         ctx.save();
-        ctx.fillStyle = (state.swing < -30 || state.swing > 95) ? '#fca5a5' : (state.swing < 0 ? '#7dd3fc' : '#6ee7b7');
+        ctx.fillStyle = Math.abs(state.swing) > 130 ? '#fca5a5' : (state.swing < 0 ? '#7dd3fc' : '#6ee7b7');
         ctx.font = 'bold 10px Noto Sans KR';
         ctx.textAlign = 'center';
         const dirLabel = state.swing < -2 ? `↺ 좌선회 ${Math.round(state.swing)}°` : (state.swing > 2 ? `↻ 우선회 +${Math.round(state.swing)}°` : '선회 중');
@@ -2248,8 +2400,7 @@
         ctx.restore();
       }
 
-      // Upper Cab Rotation:
-      // In Dual-Stage mode: 0° = +1.0 (Right Digging), +45° = Front passing Swing Pole, +90° = -1.0 (Left Dumping)
+      // Upper Cab Rotation: 0° = +1.0 (Right Digging), ±90° = -1.0 (Left Dumping)
       const rawCos = isDualStage
         ? Math.cos((state.swing * 2 * Math.PI) / 180)
         : Math.cos((state.swing * Math.PI) / 180);
@@ -2259,7 +2410,7 @@
       ctx.translate(0, -30);
       ctx.scale(swingScaleX, 1);
 
-      // Hyundai HX60A Counterweight & Upper Body (Hyundai Yellow + Dark Grey)
+      // Hyundai HX60A Counterweight & Upper Body
       ctx.fillStyle = '#f5b800';
       ctx.strokeStyle = '#b45309';
       ctx.lineWidth = 2;
@@ -2268,7 +2419,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Hyundai Rear Dark Stripe & Logo
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(-58, -28, 44, 15);
       ctx.fillStyle = '#f8fafc';
@@ -2276,7 +2426,7 @@
       ctx.textAlign = 'center';
       ctx.fillText('HYUNDAI', -36, -18);
 
-      // Operator Cab (Hyundai Dark Frame + Glass)
+      // Operator Cab
       ctx.fillStyle = '#1e293b';
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 1.8;
@@ -2284,37 +2434,31 @@
       ctx.roundRect(-6, -76, 44, 36, 5);
       ctx.fill();
       ctx.stroke();
-      // Cab glass
       ctx.fillStyle = '#38bdf8';
       ctx.globalAlpha = 0.45;
       ctx.fillRect(2, -71, 30, 24);
       ctx.globalAlpha = 1;
 
-      // Boom Pivot (Hyundai HX60A: boom foot pin height = 1.30m -> 65 units above ground)
+      // Boom Pivot
       const boomPivotX = 20;
       const boomPivotY = -35;
 
-      // Real Hyundai HX60A Lengths (1 unit = 2cm: Boom 3.0m, Arm 1.9m, Bucket 0.92m)
       const L_BOOM = 150;
       const L_ARM = 95;
       const L_BUCKET = 46;
 
-      // 1:1 Exact Angle Kinematics
       const radBoom = (-state.boom * Math.PI) / 180;
       const boomEndX = boomPivotX + Math.cos(radBoom) * L_BOOM;
       const boomEndY = boomPivotY + Math.sin(radBoom) * L_BOOM;
 
-      // Arm angle relative to boom (inner angle = 180 + state.arm)
       const radArm = radBoom + (-state.arm * Math.PI) / 180;
       const armEndX = boomEndX + Math.cos(radArm) * L_ARM;
       const armEndY = boomEndY + Math.sin(radArm) * L_ARM;
 
-      // Bucket angle relative to arm (0° = straight 180° aligned, negative = curled, positive = dumped)
       const radBucket = radArm + (-state.bucket * Math.PI) / 180;
       const bucketTipX = armEndX + Math.cos(radBucket) * L_BUCKET;
       const bucketTipY = armEndY + Math.sin(radBucket) * L_BUCKET;
 
-      // Helper to draw realistic 2-stage Hydraulic Cylinder (barrel + chrome rod)
       function drawCylinder(x1, y1, x2, y2, barrelRatio = 0.56) {
         const mx = x1 + (x2 - x1) * barrelRatio;
         const my = y1 + (y2 - y1) * barrelRatio;
@@ -2327,25 +2471,24 @@
         ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(x2, y2); ctx.stroke();
       }
 
-      // 1) Boom Hydraulic Cylinder
+      // 1) Boom Cylinder
       const boomCylBaseX = boomPivotX + 10;
       const boomCylBaseY = boomPivotY + 18;
       const boomCylTopX = boomPivotX + Math.cos(radBoom) * (L_BOOM * 0.44);
       const boomCylTopY = boomPivotY + Math.sin(radBoom) * (L_BOOM * 0.44) + 4;
       drawCylinder(boomCylBaseX, boomCylBaseY, boomCylTopX, boomCylTopY, 0.54);
 
-      // Boom bent-profile midpoint (visual matches exact radBoom chord!)
       const midBoomX = boomPivotX + Math.cos(radBoom - 0.14) * (L_BOOM * 0.54);
       const midBoomY = boomPivotY + Math.sin(radBoom - 0.14) * (L_BOOM * 0.54);
 
-      // 2) Arm Hydraulic Cylinder (mounted on top of boom to arm lug)
+      // 2) Arm Cylinder
       const armCylBaseX = midBoomX + Math.cos(radBoom - Math.PI / 2) * 11;
       const armCylBaseY = midBoomY + Math.sin(radBoom - Math.PI / 2) * 11;
       const armLugX = boomEndX - Math.cos(radArm) * 16 + Math.cos(radArm - Math.PI / 2) * 8;
       const armLugY = boomEndY - Math.sin(radArm) * 16 + Math.sin(radArm - Math.PI / 2) * 8;
       drawCylinder(armCylBaseX, armCylBaseY, armLugX, armLugY, 0.55);
 
-      // Draw Hyundai Boom
+      // Draw Boom
       ctx.strokeStyle = '#f5b800';
       ctx.lineWidth = 16;
       ctx.lineJoin = 'round';
@@ -2364,7 +2507,7 @@
       ctx.lineTo(boomEndX, boomEndY);
       ctx.stroke();
 
-      // Real-time Boom Angle Reference Arc (1:1 visual verification)
+      // Boom Angle Reference Arc
       ctx.save();
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
       ctx.lineWidth = 1.2;
@@ -2383,14 +2526,14 @@
       ctx.stroke();
       ctx.restore();
 
-      // 3) Bucket Hydraulic Cylinder (along back of arm)
+      // 3) Bucket Cylinder
       const bktCylBaseX = boomEndX + Math.cos(radArm) * 18 + Math.cos(radArm - Math.PI / 2) * 9;
       const bktCylBaseY = boomEndY + Math.sin(radArm) * 18 + Math.sin(radArm - Math.PI / 2) * 9;
       const bktLinkX = armEndX + Math.cos(radBucket - Math.PI / 2) * 12;
       const bktLinkY = armEndY + Math.sin(radBucket - Math.PI / 2) * 12;
       drawCylinder(bktCylBaseX, bktCylBaseY, bktLinkX, bktLinkY, 0.56);
 
-      // Draw Hyundai Arm (Stick)
+      // Draw Arm
       ctx.strokeStyle = '#eab308';
       ctx.lineWidth = 11.5;
       ctx.lineCap = 'round';
@@ -2399,8 +2542,7 @@
       ctx.lineTo(armEndX, armEndY);
       ctx.stroke();
 
-      // Compute exact lowest point of realistic Hyundai bucket in local cab coords (1:1 red-line collision!)
-      // Local +X = toward teeth, -Y = curved outer back shell (bottom when curled!), +Y = open mouth (up when curled!)
+      // Compute lowest point of realistic bucket in local cab coords
       const bPts = [
         [0, -10], [14, -22], [32, -20], [L_BUCKET, -6], [L_BUCKET, 4], [16, 10], [0, 8]
       ];
@@ -2415,24 +2557,23 @@
         }
       }
       const previewBottomH = 30 - bucketLowestLocalY;
-      const isBucketBelowRedLine = isDualStage && (previewBottomH < POLE_HEIGHT_UNIT) &&
-        (state.challengeStep === 2 || state.challengeStep === 4 || (state.swing >= 18 && state.swing <= 62));
+      // 라인 걸림 색상은 오직 실제 B지점 장애물 통과 각도(25° <= |swing| <= 62°)에서만 표시!
+      const inObstaclePass = isDualStage && Math.abs(state.swing) >= 25 && Math.abs(state.swing) <= 62;
+      const isBucketBelowRedLine = inObstaclePass && (previewBottomH < POLE_HEIGHT_UNIT);
 
-      // Draw Realistic Hyundai Bucket (curved back on -Y, open mouth + teeth on +X/+Y)
+      // Draw Bucket
       ctx.save();
       ctx.translate(armEndX, armEndY);
       ctx.rotate(radBucket);
 
-      // Soil mound inside open mouth (+Y side, points skyward when curled to hold soil!)
-      if (state.hasSoil || state.scoopSoilPct > 10) {
-        const soilRatio = state.hasSoil ? Math.max(0.85, state.scoopSoilPct / 100) : (state.scoopSoilPct / 100);
+      if (state.hasSoil || state.scoopSoilPct > 8) {
+        const soilRatio = Math.min(1, state.scoopSoilPct / 100);
         ctx.fillStyle = soilRatio >= 0.85 ? '#92400e' : '#a16207';
         ctx.beginPath();
         ctx.ellipse(22, 4, 15 * soilRatio + 5, 8 * soilRatio + 3, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Bucket steel shell
       ctx.fillStyle = isBucketBelowRedLine ? '#7f1d1d' : '#334155';
       ctx.strokeStyle = isBucketBelowRedLine ? '#ef4444' : '#94a3b8';
       ctx.lineWidth = isBucketBelowRedLine ? 3.5 : 2.5;
@@ -2447,7 +2588,7 @@
       ctx.fill();
       ctx.stroke();
 
-      // Bucket teeth (hardened steel teeth at cutting edge)
+      // Bucket teeth
       ctx.fillStyle = '#cbd5e1';
       ctx.beginPath();
       ctx.moveTo(L_BUCKET - 2, -5);
@@ -2487,7 +2628,7 @@
         ctx.restore();
       }
 
-      // Compute world bucket tip & lowest bottom point for 1:1 physical clearance check
+      // Compute world bucket tip & lowest bottom point
       const worldBucketX = baseX + bucketTipX * scale * swingScaleX;
       const worldBucketY = baseY - 30 * scale + bucketTipY * scale;
       const worldBottomX = baseX + bucketLowestLocalX * scale * swingScaleX;
@@ -2495,15 +2636,14 @@
       const tipHeightUnit = (groundY - worldBucketY) / scale;
       const bottomHeightUnit = (groundY - worldBottomY) / scale;
 
-      // Real-time Red Swing Line Overlap / Clearance Gauge right on the bucket!
-      if (isDualStage && (state.challengeStep === 2 || state.challengeStep === 4 || (state.swing >= 15 && state.swing <= 64))) {
+      // B지점 장애물 통과 구간(25° <= |swing| <= 62°)에서만 실시간 높이 여유 게이지 표시!
+      if (inObstaclePass) {
         const poleLineY = groundY - POLE_HEIGHT_UNIT * scale;
         const marginUnit = bottomHeightUnit - POLE_HEIGHT_UNIT;
         const gaugeX = Math.max(40, Math.min(w - 40, worldBottomX));
         ctx.save();
 
         if (marginUnit < 0) {
-          // RED OVERLAP BAR: 버킷 바닥이 빨간 선회 라인 아래로 얼마나 걸려 있는지 붉게 표시!
           ctx.strokeStyle = '#ef4444';
           ctx.lineWidth = 4;
           ctx.beginPath();
@@ -2511,28 +2651,25 @@
           ctx.lineTo(gaugeX, worldBottomY);
           ctx.stroke();
 
-          // Red danger circle at bucket bottom
           ctx.fillStyle = '#ef4444';
           ctx.beginPath();
           ctx.arc(gaugeX, worldBottomY, 6, 0, Math.PI * 2);
           ctx.fill();
 
-          // Red warning pill
           const gx = Math.max(92, Math.min(w - 92, gaugeX));
-          const gy = Math.max(106, Math.min(groundY - 22, poleLineY - 24));
+          const gy = Math.max(122, Math.min(groundY - 22, poleLineY - 24));
           ctx.fillStyle = 'rgba(153, 27, 27, 0.95)';
           ctx.strokeStyle = '#f87171';
           ctx.lineWidth = 1.8;
           ctx.beginPath();
-          ctx.roundRect(gx - 78, gy - 13, 156, 24, 7);
+          ctx.roundRect(gx - 82, gy - 13, 164, 24, 7);
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = '#fecaca';
           ctx.font = 'bold 10px Noto Sans KR';
           ctx.textAlign = 'center';
-          ctx.fillText(`🔴 라인 걸림 ${Math.round(marginUnit)} (붐 올리세요!)`, gx, gy + 2);
+          ctx.fillText(`🔴 장애물 걸림 ${Math.round(marginUnit)} (붐 올리세요!)`, gx, gy + 2);
         } else {
-          // GREEN / AMBER SAFE CLEARANCE LINE
           const isTight = marginUnit < 10;
           ctx.strokeStyle = isTight ? '#f59e0b' : '#34d399';
           ctx.lineWidth = 2.5;
@@ -2544,7 +2681,7 @@
           ctx.setLineDash([]);
 
           const gx = Math.max(76, Math.min(w - 76, gaugeX));
-          const gy = Math.max(106, Math.min(groundY - 30, worldBottomY - 20));
+          const gy = Math.max(122, Math.min(groundY - 30, worldBottomY - 20));
           ctx.fillStyle = isTight ? 'rgba(120, 53, 15, 0.92)' : 'rgba(6, 78, 59, 0.92)';
           ctx.strokeStyle = isTight ? '#fbbf24' : '#34d399';
           ctx.lineWidth = 1.4;
@@ -2560,11 +2697,11 @@
         ctx.restore();
       }
 
-      // Floating Soil % Badge right next to Bucket (shows 85% threshold clearly!)
+      // Floating Soil % Badge right next to Bucket
       if (isDualStage && (state.scoopSoilPct > 0 || state.challengeStep === 1)) {
         const pct = Math.round(state.scoopSoilPct);
         const bx = Math.max(85, Math.min(w - 85, worldBucketX));
-        const by = Math.max(52, Math.min(groundY - 26, worldBucketY - 26));
+        const by = Math.max(122, Math.min(groundY - 26, worldBucketY - 26));
         ctx.save();
         ctx.fillStyle = pct >= 85 ? 'rgba(6, 78, 59, 0.92)' : 'rgba(15, 23, 42, 0.90)';
         ctx.strokeStyle = pct >= 85 ? '#34d399' : '#f59e0b';
@@ -2576,7 +2713,7 @@
         ctx.fillStyle = pct >= 85 ? '#6ee7b7' : '#fde047';
         ctx.font = 'bold 10px Noto Sans KR';
         ctx.textAlign = 'center';
-        ctx.fillText(pct >= 85 ? `흙량 ${pct}% ✅ 배토가능` : `흙량 ${pct}% (85%↑ 필요)`, bx, by + 2);
+        ctx.fillText(pct >= 85 ? `흙량 ${pct}% ✅ 평적↑` : `흙량 ${pct}% (85%↑ 권장)`, bx, by + 2);
         ctx.restore();
       }
 
@@ -2590,13 +2727,13 @@
         ctx.lineWidth = 2;
         const fw = Math.min(460, w - 40);
         ctx.beginPath();
-        ctx.roundRect(w / 2 - fw / 2, 54, fw, 32, 10);
+        ctx.roundRect(w / 2 - fw / 2, 116, fw, 32, 10);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#ffe4e6';
         ctx.font = 'bold 12px Noto Sans KR';
         ctx.textAlign = 'center';
-        ctx.fillText(`⚠️ ${state.faultFlashText}`, w / 2, 74);
+        ctx.fillText(`⚠️ ${state.faultFlashText}`, w / 2, 136);
         ctx.restore();
       }
 
@@ -2608,15 +2745,14 @@
         bottomHeight: bottomHeightUnit
       }, dt);
 
-      // Top-Right Top-Down Swing View (Real 90° top-down layout)
-      drawSwingRadar(w - 86, 86, 62);
+      // Top-Right Top-Down Swing View (상단 슬림 HUD 아래에 배치해 겹침 방지)
+      drawSwingRadar(w - 72, isDualStage ? 114 : 78, 52);
     }
 
     function drawSwingRadar(cx, cy, r) {
       ctx.save();
       ctx.translate(cx, cy);
 
-      // Background panel
       ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
       ctx.strokeStyle = '#475569';
       ctx.lineWidth = 2;
@@ -2625,33 +2761,38 @@
       ctx.fill();
       ctx.stroke();
 
-      // Title
       ctx.fillStyle = '#cbd5e1';
-      ctx.font = 'bold 10px Noto Sans KR';
+      ctx.font = 'bold 9px Noto Sans KR';
       ctx.textAlign = 'center';
-      ctx.fillText('위에서 본 선회 (90°)', 0, r + 14);
+      ctx.fillText('위에서 본 선회', 0, r + 13);
 
-      // Target dump zone (+60°~+95°) + Red Overswing Limit Lines (-30°, +95°) + Pole (+42°)
       if (isExcavationMode()) {
         // Digging zone highlight (-22° to +22°)
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.24)';
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.arc(0, 0, r - 4, (-90 - 22) * Math.PI / 180, (-90 + 22) * Math.PI / 180);
         ctx.closePath();
         ctx.fill();
 
-        // Dump zone highlight (+60° to +95°)
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.30)';
+        // Symmetric Dump zones: Left (-122° to -62°) & Right (+62° to +122°)
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.arc(0, 0, r - 4, (-90 + 60) * Math.PI / 180, (-90 + 95) * Math.PI / 180);
+        ctx.arc(0, 0, r - 4, (-90 + 62) * Math.PI / 180, (-90 + 122) * Math.PI / 180);
         ctx.closePath();
         ctx.fill();
 
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r - 4, (-90 - 122) * Math.PI / 180, (-90 - 62) * Math.PI / 180);
+        ctx.closePath();
+        ctx.fill();
+
+        // Red Overswing Limit Lines (-130°, +130°)
         ctx.strokeStyle = '#ef4444';
         ctx.lineWidth = 2;
-        [-30, 95].forEach(deg => {
+        [-130, 130].forEach(deg => {
           const rad = (-90 + deg) * Math.PI / 180;
           ctx.beginPath();
           ctx.moveTo(0, 0);
@@ -2659,29 +2800,30 @@
           ctx.stroke();
         });
 
-        // Swing Pole marker at +42°
+        // Swing Pole markers at -42° & +42°
         ctx.fillStyle = '#facc15';
-        const poleRad = (-90 + 42) * Math.PI / 180;
-        ctx.beginPath();
-        ctx.arc(Math.cos(poleRad) * (r * 0.72), Math.sin(poleRad) * (r * 0.72), 4, 0, Math.PI * 2);
-        ctx.fill();
+        [-42, 42].forEach(deg => {
+          const poleRad = (-90 + deg) * Math.PI / 180;
+          ctx.beginPath();
+          ctx.arc(Math.cos(poleRad) * (r * 0.72), Math.sin(poleRad) * (r * 0.72), 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
       }
 
-      // Fixed Undercarriage Tracks (Top-down)
+      // Fixed Undercarriage Tracks
       ctx.fillStyle = '#334155';
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 1.5;
-      ctx.fillRect(-16, -20, 7, 40);
-      ctx.strokeRect(-16, -20, 7, 40);
-      ctx.fillRect(9, -20, 7, 40);
-      ctx.strokeRect(9, -20, 7, 40);
+      ctx.fillRect(-14, -18, 6, 36);
+      ctx.strokeRect(-14, -18, 6, 36);
+      ctx.fillRect(8, -18, 6, 36);
+      ctx.strokeRect(8, -18, 6, 36);
 
-      // Labels
       ctx.fillStyle = '#94a3b8';
-      ctx.font = 'bold 10px Noto Sans KR';
-      ctx.fillText('굴착', 0, -r + 13);
-      ctx.fillText('좌', -r + 11, 4);
-      ctx.fillText('배토', r - 14, 4);
+      ctx.font = 'bold 9px Noto Sans KR';
+      ctx.fillText('굴착', 0, -r + 12);
+      ctx.fillText('배토', -r + 13, 3);
+      ctx.fillText('배토', r - 13, 3);
 
       // Rotating Upper Structure + Boom
       ctx.rotate((state.swing * Math.PI) / 180);
@@ -2689,22 +2831,20 @@
       ctx.strokeStyle = '#b45309';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(-11, -12, 22, 26, 4);
+      ctx.roundRect(-10, -11, 20, 22, 4);
       ctx.fill();
       ctx.stroke();
 
-      // Boom & Bucket line
       ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 4.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(0, -10);
-      ctx.lineTo(0, -r + 12);
+      ctx.moveTo(0, -9);
+      ctx.lineTo(0, -r + 11);
       ctx.stroke();
 
-      // Bucket tip on top-down
       ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(-4, -r + 8, 8, 6);
+      ctx.fillRect(-3.5, -r + 8, 7, 5);
 
       ctx.restore();
     }
