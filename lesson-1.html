@@ -556,35 +556,15 @@
     <section id="tab-mission" class="tab-panel hidden space-y-5 no-print">
       <!-- 학생 정보 & 미션 번호 설정 바 -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">🎯 보물찾기 탐정 미션 (학습지 연동)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">
-              우리 학교 휠형 굴착기(외부)를 기준으로 교과서 부품 3개를 판정하고, 직접 정답을 작성해 보세요.
-            </p>
-          </div>
-          <!-- 학생 인적사항 -->
-          <div class="flex flex-wrap items-center gap-2">
-            <input type="text" id="stu-grade" placeholder="학년" class="w-16 px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-safety-500 outline-none" />
-            <input type="text" id="stu-class" placeholder="반" class="w-16 px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-safety-500 outline-none" />
-            <input type="text" id="stu-num" placeholder="번호" class="w-16 px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-safety-500 outline-none" />
-            <input type="text" id="stu-name" placeholder="이름 입력" class="w-28 px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-safety-500 outline-none font-semibold" />
-          </div>
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-lg font-extrabold text-slate-900">🎯 보물찾기 탐정 미션 (학습지 연동)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            학년·반·번호와 이름을 입력하면 내가 찾을 부품 3개가 정해져요. 판정은 <strong>한 번만</strong> 고를 수 있고 고른 답이 그대로 기록돼요.
+            정답과 점수는 3번 탭에서 <strong>최종 제출</strong>한 뒤에 확인할 수 있어요.
+          </p>
         </div>
-
-        <!-- 미션 3개 번호 설정 -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-sm font-bold text-slate-700">내 미션 번호 3개:</span>
-            <select id="mission-sel-0" onchange="updateMissionPart(0, this.value)" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold bg-slate-50"></select>
-            <select id="mission-sel-1" onchange="updateMissionPart(1, this.value)" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold bg-slate-50"></select>
-            <select id="mission-sel-2" onchange="updateMissionPart(2, this.value)" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold bg-slate-50"></select>
-          </div>
-          <button onclick="assignBalancedRandomMissions()"
-            class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-700 text-safety-400 text-sm font-bold shadow transition flex items-center gap-1.5">
-            🎲 추천 랜덤 3개 뽑기 (외부·휠형없음·내부 각 1개)
-          </button>
-        </div>
+        <!-- 학생 인적사항 (JS로 렌더링) -->
+        <div id="student-bar"></div>
       </div>
 
       <!-- 미션 1, 2, 3 카드 컨테이너 -->
@@ -592,8 +572,8 @@
         <!-- JS로 3개의 탐정 미션 카드 렌더링 -->
       </div>
 
-      <!-- 하단 20개 부품 전체 O/X 보물지도 현황판 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <!-- 하단 20개 부품 전체 O/X 보물지도 현황판 (시험 중에는 숨김) -->
+      <div id="treasure-map-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="text-base font-extrabold text-slate-900">🗺️ 20개 부품 전체 보물지도 체크 현황판</h3>
@@ -621,9 +601,10 @@
           <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 mb-1.5">
             교과세특(세부능력 및 특기사항) 개별화 활동
           </span>
-          <h2 class="text-lg font-extrabold text-slate-900">📝 나만의 심화 탐구 주제 선택 (1~2개 선택)</h2>
+          <h2 class="text-lg font-extrabold text-slate-900">📝 나만의 심화 탐구 주제 2개 선택 <span id="topic-count" class="text-sm font-bold text-indigo-700">0 / 2개 선택</span></h2>
           <p class="text-xs text-slate-500 mt-0.5">
-            모두가 똑같은 내용이 아니라, 내가 가장 흥미로웠던 공학적 원리를 골라 깊이 있게 탐구해 보세요.
+            내가 가장 흥미로웠던 공학적 원리를 <strong>꼭 2개</strong> 골라, 주제마다 <strong>30자 이상</strong> 써야 제출할 수 있어요.
+            주제마다 20점(작성 기본 10점 + 선생님 내용 채점 10점)이에요.
           </p>
         </div>
 
@@ -635,6 +616,15 @@
         <!-- 선택한 주제별 사고 확장 질문 & 서술 영역 -->
         <div id="seteuk-writing-area" class="space-y-4 pt-2">
           <!-- JS로 동적 생성 -->
+        </div>
+
+        <!-- 최종 제출 -->
+        <div class="flex flex-col sm:flex-row sm:items-start gap-3 pt-2 border-t border-slate-100">
+          <button id="submit-btn" onclick="submitAll()"
+            class="shrink-0 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-400 text-white text-base font-extrabold shadow transition">
+            📤 최종 제출
+          </button>
+          <div id="submit-status" class="flex-1"></div>
         </div>
       </div>
 
@@ -650,7 +640,7 @@
               class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow transition flex items-center gap-1.5">
               📋 텍스트 복사 (밴드/클래스룸 제출용)
             </button>
-            <button onclick="window.print()"
+            <button onclick="printReport()"
               class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-700 text-safety-400 text-sm font-bold shadow transition flex items-center gap-1.5">
               🖨️ 인쇄 / PDF 저장
             </button>
@@ -741,6 +731,11 @@
           </svg>
         </div>
         <p id="camera-feedback" class="mt-3 text-center text-sm font-bold text-slate-300 h-6"></p>
+        <div class="mt-2 text-center">
+          <button onclick="cameraNotFound()" class="px-4 py-2 rounded-xl border border-slate-600 text-slate-300 hover:bg-slate-800 text-xs font-bold">
+            🚫 이 부품은 도면에서 찾을 수 없어요
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -951,6 +946,10 @@
     // 4. 탭 전환
     // ---------------------------------------------------------
     function switchTab(tabId) {
+      if (tabId === 'tab-sim' && typeof examLocked === 'function' && examLocked()) {
+        showToast('🔒 시험 중에는 1번 탭을 볼 수 없어요. 최종 제출하면 다시 열려요.');
+        return;
+      }
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
       document.getElementById(tabId).classList.remove('hidden');
 
@@ -1305,76 +1304,309 @@
 
     // ---------------------------------------------------------
     // 7. 탭 2: 보물찾기 탐정 미션
+    //    학번·이름 입력 → 부품 3개 배정 → 판정은 한 번만 선택 → 그대로 기록
+    //    정답 확인은 3번 탭에서 최종 제출한 뒤에 보여 줍니다.
     // ---------------------------------------------------------
-    function initMissionSelectors() {
-      for (let i = 0; i < 3; i++) {
-        const sel = document.getElementById(`mission-sel-${i}`);
-        sel.innerHTML = '';
-        PARTS_DATA.forEach(p => {
-          const opt = document.createElement('option');
-          opt.value = p.id;
-          opt.textContent = `${p.id}번 부품`;
-          if (state.missions[i].partId === p.id) opt.selected = true;
-          sel.appendChild(opt);
-        });
+    const CONFIG = {
+      // 구글 시트(Apps Script 웹 앱) 주소. 비어 있으면 제출할 수 없습니다.
+      SHEET_URL: '',
+      LESSON: 'excavator-1'
+    };
+    const MIN_TOPIC_CHARS = 30;   // 심화 탐구 주제별 최소 글자 수
+    const MIN_REASON_CHARS = 5;   // 찍을 수 없는 이유 최소 글자 수
+    const JUDGE_LABEL = {
+      visible: '외부에서 촬영 가능',
+      no_wheel: '휠형이라 없음 (크롤러 전용)',
+      hidden: '내부 은폐 부품'
+    };
+    // 부품 이름 자동 채점에 쓰는 정답 목록 (띄어쓰기·괄호·대소문자는 무시)
+    const NAME_ALIASES = {
+      '01': ['버킷투스', '투스', '버킷이빨', 'bucket tooth', 'bucket teeth', 'tooth'],
+      '02': ['암', 'arm', '스틱', 'stick'],
+      '03': ['붐', 'boom'],
+      '04': ['상부롤러', '상부로울러', '캐리어롤러', 'carrier roller', 'upper roller'],
+      '05': ['하부롤러', '하부로울러', '트랙롤러', 'track roller', 'lower roller'],
+      '06': ['트랙슈', '트랙 슈', '슈', 'track shoe', 'shoe', '트랙판'],
+      '07': ['카운터웨이트', '카운터 웨이트', '평형추', '균형추', '무게추', 'counterweight', 'counter weight'],
+      '08': ['버킷', 'bucket', '바가지'],
+      '09': ['붐실린더', 'boom cylinder'],
+      '10': ['암실린더', 'arm cylinder'],
+      '11': ['버킷실린더', 'bucket cylinder'],
+      '12': ['엔진', 'engine', '디젤엔진'],
+      '13': ['메인컨트롤밸브', '메인 컨트롤 밸브', '메인컨트롤벨브', 'mcv', '메인제어밸브', '주제어밸브', '컨트롤밸브', 'main control valve'],
+      '14': ['스윙모터 감속기어', '스윙모터감속기', '스윙모터', '선회모터', '스윙감속기', '선회감속기', 'swing motor'],
+      '15': ['스윙베어링', '선회베어링', 'swing bearing', '선회링'],
+      '16': ['전방아이들러', '아이들러', '프론트아이들러', 'front idler', 'idler'],
+      '17': ['스프로켓', '스프로킷', '구동륜', 'sprocket'],
+      '18': ['센터조인트', '센타조인트', '선회조인트', '스위블조인트', 'center joint', 'swivel joint'],
+      '19': ['주행모터', '트래블모터', 'travel motor'],
+      '20': ['버킷링크', '링크', '버킷링케이지', 'bucket link']
+    };
+
+    state.student = null;          // { grade, cls, num, name }
+    state.submitted = null;        // 제출 후 { at, missionTotal }
+    state.serverSubmitted = false; // 다른 기기에서 이미 제출한 학생
+    state.sending = false;
+    state.selectedTopics = [];
+
+    function newMission(partId) {
+      return { partId, judge: null, photoMode: null, photoOk: false, tries: 0, userName: '', userFunc: '', userReason: '' };
+    }
+    state.missions = [];
+
+    function locked() { return !!state.submitted || state.serverSubmitted; }
+
+    // ----- 시험 모드 -----
+    // '시작하기'부터 최종 제출까지: 1번 탭과 보물지도(부품 상태·이름이 보이는 곳)를 잠그고,
+    // 다른 탭·창으로 나간 횟수와 시간, 새로고침 횟수를 기록해 시트에 함께 보냅니다.
+    // 브라우저는 페이지 이탈 자체를 막을 수 없어서, 막는 대신 '기록'합니다.
+    const EXAM_FLAG = 'exc1_exam';      // 이 기기에서 시작했지만 아직 제출하지 않은 학생의 저장 키
+    const LEAVE_MIN_MS = 1500;          // 이보다 짧은 이탈(알림 클릭 등)은 세지 않음
+    function newIntegrity() { return { leaves: 0, awayMs: 0, reloads: 0 }; }
+    state.integrity = newIntegrity();
+
+    function examActive() { return !!state.student && !locked(); }
+    function examFlag() { try { return localStorage.getItem(EXAM_FLAG); } catch (e) { return null; } }
+    function setExamFlag(v) { try { v ? localStorage.setItem(EXAM_FLAG, v) : localStorage.removeItem(EXAM_FLAG); } catch (e) {} }
+    // 학생을 바꿔도 제출 전이면 잠금 유지 (다른 학번으로 바꿔 1번 탭을 보는 것 방지)
+    function examLocked() { return examActive() || (!locked() && !!examFlag()); }
+
+    let awaySince = null, suppressLeave = false;
+    function markAway() {
+      if (!examActive() || suppressLeave || awaySince) return;
+      awaySince = Date.now();
+    }
+    function markBack() {
+      if (!awaySince) return;
+      const ms = Date.now() - awaySince;
+      awaySince = null;
+      if (!examActive() || ms < LEAVE_MIN_MS) return;
+      state.integrity.leaves += 1;
+      state.integrity.awayMs += ms;
+      saveProgress();
+      renderStudentBar();
+      showToast(`⚠️ 시험 화면을 벗어난 기록이 남았어요 (${state.integrity.leaves}번째). 선생님 시트에 함께 기록돼요.`);
+    }
+    window.addEventListener('blur', markAway);
+    window.addEventListener('focus', markBack);
+    document.addEventListener('visibilitychange', () => (document.hidden ? markAway() : markBack()));
+    window.addEventListener('beforeunload', e => {
+      if (!examActive()) return;
+      saveProgress();
+      e.preventDefault();
+      e.returnValue = '';
+    });
+    document.addEventListener('fullscreenchange', () => renderStudentBar());
+
+    // 확인 창·인쇄 창이 떠 있는 동안은 이탈로 세지 않음
+    function withoutLeave(fn) {
+      suppressLeave = true;
+      try { return fn(); } finally { setTimeout(() => { suppressLeave = false; }, 500); }
+    }
+    function askConfirm(msg) { return withoutLeave(() => confirm(msg)); }
+    function printReport() { withoutLeave(() => window.print()); }
+
+    function enterFullscreen() {
+      const el = document.documentElement;
+      if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {});
+    }
+
+    // 1번 탭 버튼과 보물지도를 시험 상태에 맞게 표시
+    function applyExamLock() {
+      const lockedNow = examLocked();
+      const btn = document.getElementById('btn-tab-sim');
+      btn.innerHTML = lockedNow ? '🔒 1. 구조 탐구 (제출 후 열림)' : '🔍 1. 구조 탐구 &amp; X-Ray';
+      btn.classList.toggle('opacity-60', lockedNow);
+      document.getElementById('treasure-map-section').classList.toggle('hidden', lockedNow);
+      if (lockedNow && !document.getElementById('tab-sim').classList.contains('hidden')) switchTab('tab-mission');
+    }
+
+    // 새로고침·다시 열기: 제출 전이던 학생을 자동으로 이어서 열고 새로고침 횟수를 기록
+    function restoreExam() {
+      const k = examFlag();
+      if (!k) return false;
+      const saved = loadJSON(k);
+      if (!saved || !saved.student || !Array.isArray(saved.missions) || saved.missions.length !== 3 || saved.submitted) {
+        setExamFlag(null);
+        return false;
+      }
+      state.student = saved.student;
+      state.missions = saved.missions;
+      state.selectedTopics = saved.selectedTopics || [];
+      state.topicAnswers = saved.topicAnswers || {};
+      state.submitted = null;
+      state.integrity = Object.assign(newIntegrity(), saved.integrity || {});
+      state.integrity.reloads += 1;
+      saveProgress();
+      return true;
+    }
+
+    // ----- 저장 (새로고침해도 작성 내용 유지) -----
+    function storageKey() {
+      const s = state.student;
+      return s ? `exc1_${s.grade}_${s.cls}_${s.num}` : null;
+    }
+    function saveProgress() {
+      const k = storageKey();
+      if (!k) return;
+      try {
+        localStorage.setItem(k, JSON.stringify({
+          student: state.student, missions: state.missions,
+          selectedTopics: state.selectedTopics, topicAnswers: state.topicAnswers, submitted: state.submitted,
+          integrity: state.integrity
+        }));
+        localStorage.setItem('exc1_last', JSON.stringify(state.student));
+      } catch (e) {}
+    }
+    function loadJSON(k) {
+      try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; }
+    }
+
+    // ----- 학번으로 항상 같은 부품 3개 배정 (외부 1 · 휠형 없음 1 · 내부 1) -----
+    function seededRandom(seedStr) {
+      let h = 1779033703 ^ seedStr.length;
+      for (let i = 0; i < seedStr.length; i++) {
+        h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353);
+        h = (h << 13) | (h >>> 19);
+      }
+      let a = h >>> 0;
+      return () => {
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function assignMissions(seed) {
+      const rnd = seededRandom(seed);
+      const pick = st => {
+        const arr = PARTS_DATA.filter(p => p.status === st);
+        return arr[Math.floor(rnd() * arr.length)].id;
+      };
+      const ids = [pick('visible'), pick('no_wheel'), pick('hidden')];
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(rnd() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      return ids.map(newMission);
+    }
+
+    // ----- 학생 입력 -----
+    function renderStudentBar() {
+      const bar = document.getElementById('student-bar');
+      const s = state.student;
+      if (!s) {
+        const last = loadJSON('exc1_last') || {};
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-end gap-2">
+            <label class="text-xs font-bold text-slate-600">학년<input id="stu-grade" inputmode="numeric" value="${escapeHtml(last.grade || '')}" class="block w-16 mt-1 px-2.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-safety-500 outline-none" /></label>
+            <label class="text-xs font-bold text-slate-600">반<input id="stu-class" inputmode="numeric" value="${escapeHtml(last.cls || '')}" class="block w-16 mt-1 px-2.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-safety-500 outline-none" /></label>
+            <label class="text-xs font-bold text-slate-600">번호<input id="stu-num" inputmode="numeric" class="block w-16 mt-1 px-2.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-safety-500 outline-none" /></label>
+            <label class="text-xs font-bold text-slate-600">이름<input id="stu-name" class="block w-32 mt-1 px-2.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-safety-500 outline-none font-semibold" /></label>
+            <button onclick="startMission()" class="px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-700 text-safety-400 text-sm font-bold shadow transition">시작하기 ▶</button>
+          </div>`;
+        bar.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') startMission(); }));
+        return;
+      }
+      let badge = '';
+      if (state.submitted) badge = `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">✅ 제출 완료</span>`;
+      else if (state.serverSubmitted) badge = `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">이미 제출된 기록이 있어 다시 제출할 수 없어요</span>`;
+      else badge = `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">작성 중 · 자동 저장</span>`;
+      const it = state.integrity;
+      const leaveBadge = examActive() && (it.leaves || it.reloads)
+        ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">⚠️ 화면 이탈 ${it.leaves}번${it.reloads ? ` · 새로고침 ${it.reloads}번` : ''}</span>` : '';
+      const fsBtn = examActive() && !document.fullscreenElement && document.documentElement.requestFullscreen
+        ? `<button onclick="enterFullscreen()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-navy-900 text-safety-400 hover:bg-navy-700">⛶ 전체 화면</button>` : '';
+      bar.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-base font-extrabold text-navy-900">${escapeHtml(s.grade)}학년 ${escapeHtml(s.cls)}반 ${escapeHtml(s.num)}번 ${escapeHtml(s.name)}</span>
+            ${badge}
+            ${leaveBadge}
+          </div>
+          <div class="flex items-center gap-3">
+            ${fsBtn}
+            <button onclick="changeStudent()" class="text-xs font-bold text-slate-500 underline hover:text-slate-800">다른 학생으로 바꾸기</button>
+          </div>
+        </div>
+        ${examActive() ? `<p class="mt-2 text-[11px] text-slate-500">🔒 시험 중: 제출할 때까지 1번 탭과 보물지도가 잠겨요. 다른 탭·창으로 나가거나 새로고침하면 횟수가 선생님 시트에 기록돼요.</p>` : ''}`;
+    }
+
+    async function startMission() {
+      const v = id => (document.getElementById(id).value || '').trim();
+      const g = v('stu-grade'), c = v('stu-class'), n = v('stu-num'), name = v('stu-name');
+      if (!/^\d+$/.test(g) || !/^\d+$/.test(c) || !/^\d+$/.test(n) || !name) {
+        showToast('학년·반·번호는 숫자로, 이름까지 모두 입력하세요.');
+        return;
+      }
+      state.student = { grade: String(+g), cls: String(+c), num: String(+n), name };
+      const saved = loadJSON(storageKey());
+      if (saved && saved.student && saved.student.name === name && Array.isArray(saved.missions) && saved.missions.length === 3) {
+        state.missions = saved.missions;
+        state.selectedTopics = saved.selectedTopics || [];
+        state.topicAnswers = saved.topicAnswers || {};
+        state.submitted = saved.submitted || null;
+        state.integrity = Object.assign(newIntegrity(), saved.integrity || {});
+      } else {
+        state.missions = assignMissions(`${state.student.grade}-${state.student.cls}-${state.student.num}`);
+        state.selectedTopics = [];
+        state.topicAnswers = {};
+        state.submitted = null;
+        state.integrity = newIntegrity();
+      }
+      state.serverSubmitted = false;
+      if (state.submitted) {
+        if (examFlag() === storageKey()) setExamFlag(null);
+      } else {
+        setExamFlag(storageKey());
+        enterFullscreen();
+      }
+      saveProgress();
+      renderAll();
+      showToast('내가 찾을 부품 3개가 정해졌어요!');
+      if (CONFIG.SHEET_URL && !state.submitted && await checkSubmitted()) {
+        state.serverSubmitted = true;
+        setExamFlag(null);
+        renderAll();
       }
     }
 
-    function updateMissionPart(idx, partId) {
-      state.missions[idx] = {
-        partId,
-        step1Done: false,
-        step1Correct: false,
-        verifiedVisual: false,
-        userName: '',
-        userFunc: '',
-        userReason: '',
-        checked: false
-      };
+    function changeStudent() {
+      if (!state.submitted && !askConfirm('작성한 내용은 이 기기에 저장돼 있어요. 다른 학생으로 바꿀까요?')) return;
+      state.student = null;
+      state.missions = [];
+      state.selectedTopics = [];
+      state.topicAnswers = {};
+      state.submitted = null;
+      state.serverSubmitted = false;
+      state.integrity = newIntegrity();
+      renderAll();
+    }
+
+    // ----- 미션 진행 -----
+    function chooseJudge(idx, choice) {
+      if (locked()) return;
+      const m = state.missions[idx];
+      if (m.judge) return;
+      m.judge = choice;
+      saveProgress();
       renderMissions();
       renderTreasureMap();
+      showToast(`미션 ${idx + 1} 판정이 기록되었어요.`);
     }
 
-    function assignBalancedRandomMissions() {
-      const visibleList = PARTS_DATA.filter(p => p.status === 'visible');
-      const noWheelList = PARTS_DATA.filter(p => p.status === 'no_wheel');
-      const hiddenList = PARTS_DATA.filter(p => p.status === 'hidden');
-
-      const pick = arr => arr[Math.floor(Math.random() * arr.length)].id;
-      const picked = [pick(visibleList), pick(noWheelList), pick(hiddenList)];
-      // 순서 섞기
-      picked.sort(() => Math.random() - 0.5);
-
-      picked.forEach((id, idx) => {
-        document.getElementById(`mission-sel-${idx}`).value = id;
-        updateMissionPart(idx, id);
-      });
-      showToast('외부·휠형없음·내부은폐 유형이 고루 섞인 미션 3개가 배정되었습니다!');
-    }
-
-    function judgeMissionStep1(idx, choice) {
+    function choosePhotoNone(idx) {
+      if (locked()) return;
       const m = state.missions[idx];
-      const part = PARTS_DATA.find(p => p.id === m.partId);
-      const feedbackEl = document.getElementById(`mission-fb-${idx}`);
-
-      if (choice === part.status) {
-        m.step1Done = true;
-        m.step1Correct = true;
-        if (part.status !== 'visible') {
-          m.verifiedVisual = true; // 휠형없음/내부은폐는 즉시 시각적 보상 카드 공개
-        }
-        renderMissions();
-        renderTreasureMap();
-        showToast(`미션 ${idx + 1} (${part.id}번) 현장 판정 정답!`);
-      } else {
-        feedbackEl.className = "mt-2 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium";
-        feedbackEl.innerHTML = `❌ 다시 생각해 보세요! <br/><strong>💡 힌트:</strong> ${part.hint}`;
-        feedbackEl.classList.remove('hidden');
-      }
+      if (m.photoOk) return;
+      m.photoMode = 'none';
+      saveProgress();
+      renderMissions();
     }
 
-    // 외부 촬영 가능 부품 클릭 인증 모달 열기
+    // 도면에서 부품 위치를 눌러 찍는 가상 카메라 (맞을 때까지 다시 찍기, 시도 횟수 기록)
     function openCameraModal(missionIdx) {
+      if (locked()) return;
       state.activeCameraMissionIdx = missionIdx;
       const m = state.missions[missionIdx];
       const part = PARTS_DATA.find(p => p.id === m.partId);
@@ -1425,9 +1657,10 @@
       const idx = state.activeCameraMissionIdx;
       const m = state.missions[idx];
       const fb = document.getElementById('camera-feedback');
+      if (locked() || m.photoOk) return;
+      m.tries += 1;
 
       if (clickedId === m.partId) {
-        // 셔터 플래시 효과
         const flash = document.getElementById('camera-flash');
         flash.classList.remove('flash-effect');
         void flash.offsetWidth;
@@ -1435,20 +1668,27 @@
 
         fb.className = "mt-3 text-center text-sm font-bold text-emerald-400 h-6";
         fb.textContent = clickedId === '18'
-          ? "📸 찰칵! 바퀴 사이로 18번 센터조인트 하단부를 안전거리에서 줌(Zoom) 촬영했습니다!"
+          ? "📸 찰칵! 바퀴 사이로 안전거리에서 줌(Zoom) 촬영했습니다!"
           : "📸 찰칵! 정확한 위치를 촬영 인증했습니다!";
-        m.verifiedVisual = true;
-
+        m.photoOk = true;
+        m.photoMode = 'camera';
+        saveProgress();
         setTimeout(() => {
           closeCameraModal();
           renderMissions();
-          renderTreasureMap();
         }, 900);
       } else {
-        const wrongPart = PARTS_DATA.find(p => p.id === clickedId);
+        // 시험 중이므로 틀린 위치의 부품 번호·이름은 알려 주지 않음
         fb.className = "mt-3 text-center text-sm font-bold text-rose-400 h-6";
-        fb.textContent = `❌ 여기는 ${wrongPart.id}번(${wrongPart.name}) 위치입니다. 다시 찾아보세요!`;
+        fb.textContent = `❌ ${m.partId}번 부품 위치가 아니에요. 다시 찾아보세요! (${m.tries}번째 시도)`;
+        saveProgress();
       }
+    }
+
+    function cameraNotFound() {
+      const idx = state.activeCameraMissionIdx;
+      closeCameraModal();
+      if (idx != null) choosePhotoNone(idx);
     }
 
     function closeCameraModal() {
@@ -1456,132 +1696,172 @@
     }
 
     function updateMissionInput(idx, field, val) {
+      if (locked()) return;
       state.missions[idx][field] = val;
+      saveProgress();
+      const st = document.getElementById(`mission-state-${idx}`);
+      if (st) st.outerHTML = missionStateBadge(idx);
     }
 
-    function toggleMissionCheck(idx) {
-      state.missions[idx].checked = !state.missions[idx].checked;
-      renderMissions();
-      renderTreasureMap();
+    // ----- 채점 -----
+    function normName(s) {
+      return String(s || '').toLowerCase().replace(/[\s()\[\]{}.,·\-_/]/g, '');
+    }
+    function isNameCorrect(partId, input) {
+      const a = normName(input);
+      const b = normName(String(input || '').replace(/\(.*?\)/g, ''));
+      if (!a) return false;
+      return (NAME_ALIASES[partId] || []).some(x => normName(x) === a || normName(x) === b);
+    }
+    function photoDone(m) {
+      return m.photoOk || (m.photoMode === 'none' && m.userReason.trim().length >= MIN_REASON_CHARS);
+    }
+    function gradeMission(m) {
+      const part = PARTS_DATA.find(p => p.id === m.partId);
+      const judgeOk = m.judge === part.status;
+      const photoOk = part.status === 'visible' ? !!m.photoOk : (m.photoMode === 'none' && m.userReason.trim().length >= MIN_REASON_CHARS);
+      const nameOk = isNameCorrect(m.partId, m.userName);
+      return { judgeOk, photoOk, nameOk, score: 10 + (judgeOk ? 4 : 0) + (photoOk ? 3 : 0) + (nameOk ? 3 : 0) };
+    }
+    function isMissionDone(m) {
+      return !!m.judge && photoDone(m) && m.userName.trim() && m.userFunc.trim();
+    }
+    function missionStateBadge(idx) {
+      const m = state.missions[idx];
+      let cls = 'bg-slate-700 text-slate-300', txt = '작성 중';
+      if (state.submitted) {
+        const g = gradeMission(m);
+        cls = 'bg-safety-500 text-navy-900'; txt = `${g.score} / 20점`;
+      } else if (isMissionDone(m)) {
+        cls = 'bg-emerald-500 text-white'; txt = '작성 완료';
+      }
+      return `<span id="mission-state-${idx}" class="text-xs px-2 py-0.5 rounded-full ${cls} font-bold">${txt}</span>`;
     }
 
+    // ----- 미션 카드 -----
     function renderMissions() {
       const container = document.getElementById('missions-container');
       container.innerHTML = '';
+      if (!state.student) {
+        container.innerHTML = `
+          <div class="lg:col-span-3 bg-white rounded-2xl border-2 border-dashed border-slate-300 p-10 text-center text-slate-500">
+            <p class="text-3xl mb-2">🔒</p>
+            <p class="font-bold">위에서 학년·반·번호와 이름을 입력하고 <span class="text-navy-900">시작하기</span>를 누르세요.</p>
+            <p class="text-xs mt-1">내가 찾아야 할 굴착기 부품 3개가 나타납니다.</p>
+          </div>`;
+        return;
+      }
+      const dis = locked() ? 'disabled' : '';
+      const inputCls = "w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-safety-500 outline-none disabled:bg-slate-100 disabled:text-slate-600";
 
       state.missions.forEach((m, idx) => {
         const part = PARTS_DATA.find(p => p.id === m.partId);
+        const graded = state.submitted ? gradeMission(m) : null;
         const card = document.createElement('div');
         card.className = "bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col";
 
-        let visualRewardHtml = '';
-        if (m.step1Correct) {
-          if (part.status === 'visible') {
-            visualRewardHtml = m.verifiedVisual
-              ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-bold flex items-center justify-between">
-                   <span>📸 외부 위치 촬영 인증 완료!</span>
-                   <button onclick="openCameraModal(${idx})" class="underline text-emerald-700">다시 찍기</button>
-                 </div>`
-              : `<button onclick="openCameraModal(${idx})" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
-                   📸 도면에서 위치 클릭해 카메라 인증하기
-                 </button>`;
-          } else if (part.status === 'no_wheel') {
-            visualRewardHtml = `
-              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
-                <p class="font-bold">⛓️ 크롤러형 전용 부품 확인!</p>
-                <p>우리 학교는 타이어를 쓰는 <strong>휠형</strong>이라 이 부품이 없습니다. (1번 탭에서 '크롤러형'으로 전환해 위치를 볼 수 있습니다.)</p>
-              </div>`;
-          } else {
-            visualRewardHtml = `
-              <div class="p-3 rounded-xl bg-cyan-50 border border-cyan-200 text-xs text-cyan-900 space-y-1">
-                <p class="font-bold">🩻 X-Ray 내부 은폐 부품 확인!</p>
-                <p>커버·프레임 내부에 숨겨져 있어 외부 촬영이 불가합니다. (1번 탭에서 'X-Ray 투시'를 켜면 내부가 보입니다.)</p>
-              </div>`;
-          }
+        // 1단계 판정 버튼
+        const judgeBtn = (key, label) => {
+          const chosen = m.judge === key;
+          let cls = 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200';
+          if (m.judge) cls = chosen ? 'bg-navy-900 text-safety-400 border-navy-900' : 'bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed';
+          if (graded && chosen) cls = graded.judgeOk ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-500 text-white border-rose-500';
+          if (graded && !graded.judgeOk && part.status === key) cls = 'bg-white text-emerald-700 border-emerald-500 border-2';
+          return `<button onclick="chooseJudge(${idx}, '${key}')" ${m.judge || locked() ? 'disabled' : ''}
+                    class="text-left px-3 py-2 rounded-xl text-xs font-bold border transition ${cls}">
+                    ${label}${chosen ? ' ← 내 선택' : ''}${graded && !graded.judgeOk && part.status === key ? ' ← 정답' : ''}
+                  </button>`;
+        };
+
+        // 2단계 촬영
+        let photoHtml;
+        if (!m.judge) {
+          photoHtml = `<p class="text-xs text-slate-400">1단계 판정을 먼저 고르세요.</p>`;
+        } else if (m.photoOk) {
+          photoHtml = `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-bold">📸 도면에서 위치 촬영 완료 (${m.tries}번 만에)</div>`;
+        } else if (locked()) {
+          photoHtml = `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+              <p class="font-bold">🚫 찍을 수 없다고 기록함${m.tries ? ` (도면 촬영 시도 ${m.tries}번)` : ''}</p>
+              <p class="mt-0.5">이유: ${escapeHtml(m.userReason || '(미작성)')}</p>
+            </div>`;
+        } else {
+          photoHtml = `
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="openCameraModal(${idx})" ${dis}
+                class="py-2 rounded-xl text-xs font-bold shadow transition ${m.photoMode === 'none' ? 'bg-slate-100 text-slate-600 border border-slate-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
+                📸 도면에서 위치 찍기
+              </button>
+              <button onclick="choosePhotoNone(${idx})" ${dis}
+                class="py-2 rounded-xl text-xs font-bold border transition ${m.photoMode === 'none' ? 'bg-navy-900 text-safety-400 border-navy-900' : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'}">
+                🚫 이 부품은 찍을 수 없어요
+              </button>
+            </div>
+            ${m.tries ? `<p class="text-[11px] text-slate-500 mt-1">도면 촬영 시도 ${m.tries}번</p>` : ''}
+            ${m.photoMode === 'none' ? `
+              <div class="mt-2">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">찍을 수 없는 이유 (${MIN_REASON_CHARS}자 이상)</label>
+                <input type="text" value="${escapeHtml(m.userReason)}" ${dis} oninput="updateMissionInput(${idx}, 'userReason', this.value)"
+                  placeholder="왜 우리 학교 굴착기에서 찍을 수 없나요?" class="${inputCls}" />
+              </div>` : ''}`;
+        }
+
+        // 제출 후 결과
+        let resultHtml = '';
+        if (graded) {
+          const row = (label, ok, pt) => `<div class="flex justify-between"><span>${label}</span><span class="font-extrabold ${ok ? 'text-emerald-700' : 'text-rose-600'}">${ok ? 'O' : 'X'} (${ok ? '+' + pt : '+0'})</span></div>`;
+          resultHtml = `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+              <p class="font-extrabold text-navy-900">📊 채점 결과 · ${graded.score} / 20점</p>
+              <div class="flex justify-between"><span>기본 점수</span><span class="font-extrabold">+10</span></div>
+              ${row('판정', graded.judgeOk, 4)}
+              ${row('촬영', graded.photoOk, 3)}
+              ${row('부품 이름', graded.nameOk, 3)}
+              <div class="pt-2 mt-1 border-t border-slate-200 space-y-1">
+                <p class="font-extrabold text-navy-900">📌 정답 (${part.id}. ${part.name})</p>
+                <p class="text-slate-700"><strong>판정:</strong> ${JUDGE_LABEL[part.status]}</p>
+                <p class="text-slate-700"><strong>하는 일:</strong> ${part.desc}</p>
+                <p class="text-slate-600">${part.schoolReason}</p>
+              </div>
+            </div>`;
         }
 
         card.innerHTML = `
           <div class="bg-navy-900 text-white px-4 py-3 flex items-center justify-between">
             <span class="font-extrabold text-sm text-safety-400">미션 ${idx + 1} · 교과서 ${part.id}번 부품</span>
-            <span class="text-xs px-2 py-0.5 rounded-full ${m.step1Correct ? 'bg-emerald-500 text-white' : 'bg-slate-700 text-slate-300'} font-bold">
-              ${m.step1Correct ? '1단계 통과' : '판정 대기'}
-            </span>
+            ${missionStateBadge(idx)}
           </div>
 
           <div class="p-4 space-y-4 flex-1 flex flex-col">
-            <!-- 1단계: 현장 판정 3지선다 -->
             <div>
-              <p class="text-xs font-bold text-slate-500 mb-2">1단계. 우리 학교 휠형 굴착기 기준 판정</p>
+              <p class="text-xs font-bold text-slate-500 mb-2">1단계. 우리 학교 휠형 굴착기 기준 판정 <span class="text-rose-500">(한 번만 선택)</span></p>
               <div class="grid grid-cols-1 gap-1.5">
-                <button onclick="judgeMissionStep1(${idx}, 'visible')"
-                  class="text-left px-3 py-2 rounded-xl text-xs font-bold border transition ${
-                    m.step1Correct && part.status === 'visible'
-                      ? 'bg-emerald-600 text-white border-emerald-600'
-                      : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                  }">
-                  ① 🔍 외부에서 촬영 가능
-                </button>
-                <button onclick="judgeMissionStep1(${idx}, 'no_wheel')"
-                  class="text-left px-3 py-2 rounded-xl text-xs font-bold border transition ${
-                    m.step1Correct && part.status === 'no_wheel'
-                      ? 'bg-amber-500 text-white border-amber-500'
-                      : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                  }">
-                  ② 🚫 휠형이라 없음 (크롤러 전용)
-                </button>
-                <button onclick="judgeMissionStep1(${idx}, 'hidden')"
-                  class="text-left px-3 py-2 rounded-xl text-xs font-bold border transition ${
-                    m.step1Correct && part.status === 'hidden'
-                      ? 'bg-cyan-600 text-white border-cyan-600'
-                      : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                  }">
-                  ③ 🔒 내부 은폐 부품 (안 보임)
-                </button>
+                ${judgeBtn('visible', '① 🔍 외부에서 촬영 가능')}
+                ${judgeBtn('no_wheel', '② 🚫 휠형이라 없음 (크롤러 전용)')}
+                ${judgeBtn('hidden', '③ 🔒 내부 은폐 부품 (안 보임)')}
               </div>
-              <div id="mission-fb-${idx}" class="hidden"></div>
+              ${m.judge && !graded ? `<p class="text-[11px] text-slate-500 mt-1.5">✔ 선택이 기록되었어요. 정답은 제출 후 확인할 수 있어요.</p>` : ''}
             </div>
 
-            <!-- 시각적 보상 영역 -->
-            ${visualRewardHtml}
+            <div class="pt-2 border-t border-slate-100">
+              <p class="text-xs font-bold text-slate-500 mb-2">2단계. 촬영</p>
+              ${photoHtml}
+            </div>
 
-            <!-- 2단계: 학습지 정답 직접 작성 -->
             <div class="space-y-2.5 pt-2 border-t border-slate-100 flex-1">
-              <p class="text-xs font-bold text-slate-500">2단계. 학습지 정답 직접 작성</p>
+              <p class="text-xs font-bold text-slate-500">3단계. 학습지 작성</p>
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">부품 이름</label>
-                <input type="text" value="${escapeHtml(m.userName)}" oninput="updateMissionInput(${idx}, 'userName', this.value)"
-                  placeholder="예: 버킷투스, 센터조인트 등"
-                  class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-safety-500 outline-none" />
+                <input type="text" value="${escapeHtml(m.userName)}" ${dis} oninput="updateMissionInput(${idx}, 'userName', this.value)"
+                  placeholder="이 부품의 이름을 적어 보세요." class="${inputCls}" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">부품이 하는 일</label>
-                <textarea rows="2" oninput="updateMissionInput(${idx}, 'userFunc', this.value)"
-                  placeholder="이 부품의 핵심 기능을 적어보세요."
-                  class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-safety-500 outline-none">${escapeHtml(m.userFunc)}</textarea>
+                <textarea rows="2" ${dis} oninput="updateMissionInput(${idx}, 'userFunc', this.value)"
+                  placeholder="이 부품의 핵심 기능을 적어보세요." class="${inputCls}">${escapeHtml(m.userFunc)}</textarea>
               </div>
-              ${part.status !== 'visible' ? `
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">촬영 못한 이유 (휠형 없음 / 내부 은폐)</label>
-                <input type="text" value="${escapeHtml(m.userReason)}" oninput="updateMissionInput(${idx}, 'userReason', this.value)"
-                  placeholder="왜 우리 학교 굴착기에서 찍을 수 없나요?"
-                  class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-safety-500 outline-none" />
-              </div>` : ''}
             </div>
 
-            <!-- 정답 확인 & 자가 채점 -->
-            <div class="pt-2">
-              <button onclick="toggleMissionCheck(${idx})"
-                class="w-full py-2 rounded-xl text-xs font-bold border border-navy-900 text-navy-900 hover:bg-navy-900 hover:text-white transition">
-                ${m.checked ? '▲ 모범 답안 숨기기' : '✅ 정답 확인 & 자가 채점'}
-              </button>
-              ${m.checked ? `
-                <div class="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-                  <p class="font-extrabold text-navy-900">📌 모범 답안 (${part.id}. ${part.name})</p>
-                  <p class="text-slate-700"><strong>기능:</strong> ${part.desc}</p>
-                  <p class="text-slate-600"><strong>판정:</strong> ${part.schoolReason}</p>
-                </div>
-              ` : ''}
-            </div>
+            ${resultHtml}
           </div>
         `;
         container.appendChild(card);
@@ -1592,11 +1872,11 @@
       const grid = document.getElementById('treasure-map-grid');
       grid.innerHTML = '';
       const missionIds = state.missions.map(m => m.partId);
-      const completedIds = state.missions.filter(m => m.step1Correct).map(m => m.partId);
+      const judgedIds = state.missions.filter(m => m.judge).map(m => m.partId);
 
       PARTS_DATA.forEach(p => {
         const isMission = missionIds.includes(p.id);
-        const isDone = completedIds.includes(p.id);
+        const isJudged = judgedIds.includes(p.id);
         let badge = p.status === 'visible' ? 'O' : 'X';
         let color = p.status === 'visible'
           ? 'border-emerald-200 bg-emerald-50/60 text-emerald-900'
@@ -1614,7 +1894,7 @@
             <span class="font-medium ml-1">${p.name}</span>
           </div>
           <span class="shrink-0 font-extrabold text-[11px] px-1.5 py-0.5 rounded bg-white/80">
-            ${isDone ? '⭐완료' : badge}
+            ${isJudged ? '✔기록' : badge}
           </span>
         `;
         grid.appendChild(el);
@@ -1622,7 +1902,7 @@
     }
 
     // ---------------------------------------------------------
-    // 8. 탭 3: 교과세특 심화 탐구 & 결과지 보고서
+    // 8. 탭 3: 교과세특 심화 탐구 (주제 2개 필수, 30자 이상) & 최종 제출
     // ---------------------------------------------------------
     function renderSeTeukTopics() {
       const grid = document.getElementById('seteuk-topics-grid');
@@ -1632,6 +1912,7 @@
         const isSelected = state.selectedTopics.includes(t.id);
         const card = document.createElement('button');
         card.onclick = () => toggleTopic(t.id);
+        if (locked()) card.disabled = true;
         card.className = `text-left p-4 rounded-2xl border-2 transition flex flex-col justify-between ${
           isSelected
             ? 'border-navy-900 bg-amber-50/70 shadow-sm'
@@ -1652,77 +1933,243 @@
         grid.appendChild(card);
       });
 
+      const cnt = document.getElementById('topic-count');
+      if (cnt) cnt.textContent = `${state.selectedTopics.length} / 2개 선택`;
+
       renderSeTeukWritingArea();
       renderReportPreview();
+      renderSubmitStatus();
     }
 
     function toggleTopic(topicId) {
+      if (locked()) return;
       if (state.selectedTopics.includes(topicId)) {
-        if (state.selectedTopics.length === 1) {
-          showToast('최소 1개 이상의 심화 탐구 주제를 선택해 주세요.');
-          return;
-        }
         state.selectedTopics = state.selectedTopics.filter(id => id !== topicId);
       } else {
         if (state.selectedTopics.length >= 2) {
-          showToast('심화 탐구 주제는 최대 2개까지 선택할 수 있습니다.');
+          showToast('주제는 정확히 2개를 고릅니다. 바꾸려면 고른 주제 하나를 먼저 해제하세요.');
           return;
         }
         state.selectedTopics.push(topicId);
       }
+      saveProgress();
       renderSeTeukTopics();
     }
 
+    function topicLen(tid) {
+      return (state.topicAnswers[tid] || '').trim().length;
+    }
+
     function updateTopicAnswer(topicId, val) {
+      if (locked()) return;
       state.topicAnswers[topicId] = val;
+      saveProgress();
+      const c = document.getElementById(`topic-len-${topicId}`);
+      if (c) {
+        const n = topicLen(topicId);
+        c.textContent = `${n}자 / 최소 ${MIN_TOPIC_CHARS}자`;
+        c.className = `text-xs font-bold ${n >= MIN_TOPIC_CHARS ? 'text-emerald-600' : 'text-rose-500'}`;
+      }
       renderReportPreview();
+      renderSubmitStatus();
     }
 
     function renderSeTeukWritingArea() {
       const area = document.getElementById('seteuk-writing-area');
       area.innerHTML = '';
+      const dis = locked() ? 'disabled' : '';
 
-      state.selectedTopics.forEach(tid => {
+      state.selectedTopics.forEach((tid, i) => {
         const topic = SETEUK_TOPICS.find(t => t.id === tid);
         const val = state.topicAnswers[tid] || '';
+        const n = topicLen(tid);
         const box = document.createElement('div');
         box.className = "p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3";
         box.innerHTML = `
           <div>
-            <span class="text-xs font-bold text-indigo-700">[선택 주제 · ${topic.badge}]</span>
+            <span class="text-xs font-bold text-indigo-700">[선택 주제 ${i + 1} · ${topic.badge}]</span>
             <h4 class="text-base font-extrabold text-slate-900">${topic.title}</h4>
           </div>
           <div class="bg-white p-3 rounded-xl border border-slate-200 text-xs text-slate-700 space-y-1.5">
             <p class="font-bold text-navy-900">💡 사고 확장 가이드 질문</p>
             ${topic.questions.map(q => `<p>${q}</p>`).join('')}
           </div>
-          <textarea rows="4" oninput="updateTopicAnswer('${tid}', this.value)"
-            placeholder="위 가이드 질문을 바탕으로 내가 탐구한 내용, 공학적 원리, 실습을 통해 느낀 점을 구체적으로 작성해 보세요. (작성 내용은 아래 결과 보고서에 자동 반영됩니다.)"
-            class="w-full p-3 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-safety-500 outline-none bg-white">${escapeHtml(val)}</textarea>
+          <textarea rows="5" ${dis} oninput="updateTopicAnswer('${tid}', this.value)"
+            placeholder="위 가이드 질문을 바탕으로 내가 탐구한 내용, 공학적 원리, 실습을 통해 느낀 점을 구체적으로 작성해 보세요. (최소 ${MIN_TOPIC_CHARS}자)"
+            class="w-full p-3 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-safety-500 outline-none bg-white disabled:bg-slate-100">${escapeHtml(val)}</textarea>
+          <div class="text-right"><span id="topic-len-${tid}" class="text-xs font-bold ${n >= MIN_TOPIC_CHARS ? 'text-emerald-600' : 'text-rose-500'}">${n}자 / 최소 ${MIN_TOPIC_CHARS}자</span></div>
         `;
         area.appendChild(box);
       });
     }
 
-    function renderReportPreview() {
-      const grade = document.getElementById('stu-grade').value || '-';
-      const cls = document.getElementById('stu-class').value || '-';
-      const num = document.getElementById('stu-num').value || '-';
-      const name = document.getElementById('stu-name').value || '미입력';
+    // ----- 제출 전 점검 -----
+    function getMissingItems() {
+      const out = [];
+      if (!state.student) return ['2번 탭에서 학년·반·번호와 이름을 입력하세요.'];
+      state.missions.forEach((m, i) => {
+        const miss = [];
+        if (!m.judge) miss.push('판정');
+        if (!photoDone(m)) miss.push(m.photoMode === 'none' ? `찍을 수 없는 이유 ${MIN_REASON_CHARS}자 이상` : '촬영');
+        if (!m.userName.trim()) miss.push('부품 이름');
+        if (!m.userFunc.trim()) miss.push('하는 일');
+        if (miss.length) out.push(`미션 ${i + 1}: ${miss.join(', ')}`);
+      });
+      if (state.selectedTopics.length !== 2) out.push(`심화 탐구 주제를 2개 고르세요 (지금 ${state.selectedTopics.length}개)`);
+      state.selectedTopics.forEach((tid, i) => {
+        const n = topicLen(tid);
+        if (n < MIN_TOPIC_CHARS) out.push(`주제 ${i + 1}: ${MIN_TOPIC_CHARS}자 이상 쓰세요 (지금 ${n}자)`);
+      });
+      return out;
+    }
 
-      const statusLabel = s => s === 'visible' ? '외부 촬영 가능(O)' : (s === 'no_wheel' ? '휠형에 없음/크롤러 전용(X)' : '내부 은폐/촬영 불가(X)');
+    function renderSubmitStatus(message) {
+      const box = document.getElementById('submit-status');
+      const btn = document.getElementById('submit-btn');
+      if (!box || !btn) return;
+      btn.disabled = locked() || state.sending;
+      btn.textContent = state.submitted ? '✅ 제출 완료' : (state.sending ? '제출 중…' : '📤 최종 제출');
+
+      if (state.submitted) {
+        const s = state.submitted;
+        box.className = "p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 space-y-1";
+        box.innerHTML = `
+          <p class="font-extrabold">✅ 제출이 완료되었어요. 선생님 시트에 기록되었습니다.</p>
+          <p>보물찾기 미션: <strong>${s.missionTotal} / 60점</strong> · 심화 탐구 기본 점수: <strong>20 / 40점</strong></p>
+          <p class="text-xs">심화 탐구 주제는 선생님이 내용을 보고 주제마다 최대 10점씩 더 채점해요. 2번 탭에서 미션별 정답을 확인할 수 있어요.</p>`;
+        return;
+      }
+      if (state.serverSubmitted) {
+        box.className = "p-4 rounded-2xl bg-rose-50 border border-rose-200 text-sm text-rose-900";
+        box.innerHTML = `<p class="font-bold">이 학번으로 이미 제출된 기록이 있어요. 다시 제출할 수 없습니다. 잘못 제출했다면 선생님께 말씀하세요.</p>`;
+        return;
+      }
+      if (message) {
+        box.className = "p-4 rounded-2xl bg-rose-50 border border-rose-200 text-sm text-rose-900";
+        box.innerHTML = message;
+        return;
+      }
+      const missing = getMissingItems();
+      if (missing.length) {
+        box.className = "p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-900 space-y-1";
+        box.innerHTML = `<p class="font-bold">제출하려면 아래 항목을 마저 채우세요.</p><ul class="list-disc pl-5 text-xs space-y-0.5">${missing.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`;
+      } else {
+        box.className = "p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sm text-sky-900";
+        box.innerHTML = `<p class="font-bold">모두 작성했어요! <strong>📤 최종 제출</strong> 버튼을 누르면 선생님 시트로 보내집니다. 제출 후에는 고칠 수 없어요.</p>`;
+      }
+    }
+
+    async function checkSubmitted() {
+      if (!CONFIG.SHEET_URL || !state.student) return false;
+      const s = state.student;
+      try {
+        const r = await fetch(`${CONFIG.SHEET_URL}?g=${encodeURIComponent(s.grade)}&c=${encodeURIComponent(s.cls)}&n=${encodeURIComponent(s.num)}&t=${Date.now()}`);
+        const j = await r.json();
+        return !!(j && j.submitted);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function submitAll() {
+      if (!state.student) {
+        showToast('먼저 2번 탭에서 학년·반·번호와 이름을 입력하세요.');
+        switchTab('tab-mission');
+        return;
+      }
+      if (locked() || state.sending) return;
+      const missing = getMissingItems();
+      if (missing.length) {
+        renderSubmitStatus();
+        showToast('아직 작성하지 않은 항목이 있어요.');
+        return;
+      }
+      if (!CONFIG.SHEET_URL) {
+        showToast('선생님 시트가 아직 연결되지 않았어요. 선생님께 알려 주세요.');
+        return;
+      }
+      if (!askConfirm('제출하면 더 이상 고칠 수 없어요. 제출할까요?')) return;
+
+      const graded = state.missions.map(gradeMission);
+      const missionTotal = graded.reduce((a, g) => a + g.score, 0);
+      const s = state.student;
+      const payload = {
+        lesson: CONFIG.LESSON,
+        sentAt: new Date().toISOString(),
+        grade: s.grade, cls: s.cls, num: s.num, name: s.name,
+        missions: state.missions.map((m, i) => {
+          const p = PARTS_DATA.find(x => x.id === m.partId);
+          const g = graded[i];
+          return {
+            part: `${p.id} ${p.name}`,
+            judge: m.judge, judgeLabel: JUDGE_LABEL[m.judge], judgeOk: g.judgeOk,
+            photo: m.photoOk ? 'camera' : 'none', photoOk: g.photoOk, tries: m.tries,
+            name: m.userName.trim(), nameOk: g.nameOk,
+            func: m.userFunc.trim(), reason: m.photoOk ? '' : m.userReason.trim(),
+            score: g.score
+          };
+        }),
+        missionTotal,
+        topics: state.selectedTopics.map(tid => {
+          const t = SETEUK_TOPICS.find(x => x.id === tid);
+          return { id: tid, title: `[${t.badge}] ${t.title}`, text: (state.topicAnswers[tid] || '').trim() };
+        }),
+        integrity: {
+          leaves: state.integrity.leaves,
+          awaySec: Math.round(state.integrity.awayMs / 1000),
+          reloads: state.integrity.reloads
+        }
+      };
+
+      state.sending = true;
+      renderSubmitStatus();
+      try {
+        await fetch(CONFIG.SHEET_URL, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        state.sending = false;
+        renderSubmitStatus('<p class="font-bold">인터넷 연결 문제로 보내지 못했어요. 연결을 확인하고 다시 눌러 주세요.</p>');
+        return;
+      }
+
+      let ok = false;
+      for (let i = 0; i < 5 && !ok; i++) {
+        await new Promise(r => setTimeout(r, 1500));
+        ok = await checkSubmitted();
+      }
+      state.sending = false;
+      if (!ok) {
+        renderSubmitStatus('<p class="font-bold">보냈지만 시트에 기록됐는지 확인하지 못했어요. 잠시 뒤 다시 제출을 눌러 주세요. (두 번 들어가도 첫 제출만 점수에 들어가요.)</p>');
+        return;
+      }
+      state.submitted = { at: new Date().toISOString(), missionTotal };
+      setExamFlag(null);
+      saveProgress();
+      renderAll();
+      showToast('제출 완료! 선생님 시트에 기록되었어요.');
+    }
+
+    function renderReportPreview() {
+      const s = state.student || { grade: '-', cls: '-', num: '-', name: '미입력' };
+      const statusLabel = st => st ? JUDGE_LABEL[st] : '(미선택)';
 
       let missionsHtml = state.missions.map((m, i) => {
         const part = PARTS_DATA.find(p => p.id === m.partId);
+        const g = state.submitted ? gradeMission(m) : null;
+        const photo = m.photoOk ? `도면 촬영 완료 (${m.tries}번 만에)` : (m.photoMode === 'none' ? '찍을 수 없음' : '(미완료)');
         return `
           <tr class="border-b border-slate-200">
             <td class="py-2.5 px-3 font-bold text-navy-900 whitespace-nowrap">미션 ${i + 1} (${part.id}번)</td>
-            <td class="py-2.5 px-3 font-semibold">${escapeHtml(m.userName || '(미작성)')} <span class="text-xs text-slate-400">[정답: ${part.name}]</span></td>
-            <td class="py-2.5 px-3 text-xs">${statusLabel(part.status)}</td>
+            <td class="py-2.5 px-3 font-semibold">${escapeHtml(m.userName || '(미작성)')}${g ? ` <span class="text-xs text-slate-400">[정답: ${part.name}]</span>` : ''}</td>
+            <td class="py-2.5 px-3 text-xs">${statusLabel(m.judge)}<div class="text-slate-500 mt-0.5">${photo}</div></td>
             <td class="py-2.5 px-3 text-xs">
               <div><strong>기능:</strong> ${escapeHtml(m.userFunc || '(미작성)')}</div>
-              ${part.status !== 'visible' ? `<div class="mt-0.5 text-slate-600"><strong>미촬영 사유:</strong> ${escapeHtml(m.userReason || '(미작성)')}</div>` : ''}
+              ${m.photoMode === 'none' && !m.photoOk ? `<div class="mt-0.5 text-slate-600"><strong>찍을 수 없는 이유:</strong> ${escapeHtml(m.userReason || '(미작성)')}</div>` : ''}
             </td>
+            <td class="py-2.5 px-3 text-xs font-extrabold whitespace-nowrap">${g ? `${g.score} / 20` : '-'}</td>
           </tr>
         `;
       }).join('');
@@ -1736,16 +2183,22 @@
             <p class="text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">${escapeHtml(ans)}</p>
           </div>
         `;
-      }).join('');
+      }).join('') || '<p class="text-xs text-slate-500">위에서 심화 탐구 주제 2개를 고르세요.</p>';
+
+      const total = state.submitted ? `
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm">
+          <strong>점수:</strong> 보물찾기 미션 ${state.submitted.missionTotal} / 60점 + 심화 탐구 기본 20점
+          <span class="text-xs text-slate-600">(심화 탐구 내용 채점 최대 +20점은 선생님이 채점합니다)</span>
+        </div>` : '';
 
       document.getElementById('report-preview-content').innerHTML = `
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
-          <div><span class="text-slate-500">학년:</span> <strong class="text-slate-900">${escapeHtml(grade)}</strong></div>
-          <div><span class="text-slate-500">반:</span> <strong class="text-slate-900">${escapeHtml(cls)}</strong></div>
-          <div><span class="text-slate-500">번호:</span> <strong class="text-slate-900">${escapeHtml(num)}</strong></div>
-          <div><span class="text-slate-500">이름:</span> <strong class="text-slate-900">${escapeHtml(name)}</strong></div>
+          <div><span class="text-slate-500">학년:</span> <strong class="text-slate-900">${escapeHtml(s.grade)}</strong></div>
+          <div><span class="text-slate-500">반:</span> <strong class="text-slate-900">${escapeHtml(s.cls)}</strong></div>
+          <div><span class="text-slate-500">번호:</span> <strong class="text-slate-900">${escapeHtml(s.num)}</strong></div>
+          <div><span class="text-slate-500">이름:</span> <strong class="text-slate-900">${escapeHtml(s.name)}</strong></div>
         </div>
-
+        ${total}
         <div>
           <h3 class="text-base font-extrabold text-navy-900 mb-2">1. 보물찾기 탐정 미션 수행 결과 (휠형 vs 크롤러형 · 내부 은폐)</h3>
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -1754,11 +2207,12 @@
                 <tr>
                   <th class="py-2 px-3">미션 번호</th>
                   <th class="py-2 px-3">작성 부품명</th>
-                  <th class="py-2 px-3">현장 판정</th>
+                  <th class="py-2 px-3">판정 · 촬영</th>
                   <th class="py-2 px-3">작성 내용 (기능 및 사유)</th>
+                  <th class="py-2 px-3">점수</th>
                 </tr>
               </thead>
-              <tbody>${missionsHtml}</tbody>
+              <tbody>${missionsHtml || '<tr><td colspan="5" class="py-3 px-3 text-xs text-slate-500">2번 탭에서 학번과 이름을 입력하면 미션이 나타납니다.</td></tr>'}</tbody>
             </table>
           </div>
         </div>
@@ -1772,18 +2226,14 @@
 
     // 텍스트 복사하기 (document.execCommand('copy') 사용)
     function copyReportText() {
-      const grade = document.getElementById('stu-grade').value || '-';
-      const cls = document.getElementById('stu-class').value || '-';
-      const num = document.getElementById('stu-num').value || '-';
-      const name = document.getElementById('stu-name').value || '미입력';
-
+      const s = state.student || { grade: '-', cls: '-', num: '-', name: '미입력' };
       let text = `[굴착기 구조 탐구 & 심화 활동 결과지]\n`;
-      text += `학생 정보: ${grade}학년 ${cls}반 ${num}번 ${name}\n\n`;
+      text += `학생 정보: ${s.grade}학년 ${s.cls}반 ${s.num}번 ${s.name}\n\n`;
       text += `1. 보물찾기 탐정 미션 3개 수행 결과\n`;
       state.missions.forEach((m, i) => {
         const p = PARTS_DATA.find(x => x.id === m.partId);
-        text += `- 미션 ${i + 1} (${p.id}번): 작성명 [${m.userName || '미작성'}] / 기능: ${m.userFunc || '미작성'}`;
-        if (p.status !== 'visible') text += ` / 미촬영 사유: ${m.userReason || '미작성'}`;
+        text += `- 미션 ${i + 1} (${p.id}번): 판정 [${m.judge ? JUDGE_LABEL[m.judge] : '미선택'}] / 작성명 [${m.userName || '미작성'}] / 기능: ${m.userFunc || '미작성'}`;
+        if (m.photoMode === 'none' && !m.photoOk) text += ` / 찍을 수 없는 이유: ${m.userReason || '미작성'}`;
         text += `\n`;
       });
       text += `\n2. 교과세특 심화 탐구 기록\n`;
@@ -1800,13 +2250,21 @@
       document.execCommand('copy');
       document.body.removeChild(ta);
 
-      showToast('탐구 결과지가 클립보드에 복사되었습니다! 밴드나 클래스룸에 붙여넣기 하세요.');
+      showToast('탐구 결과지가 클립보드에 복사되었습니다!');
+    }
+
+    function renderAll() {
+      renderStudentBar();
+      renderMissions();
+      renderTreasureMap();
+      renderSeTeukTopics();
+      applyExamLock();
     }
 
     // 유틸리티
     function escapeHtml(str) {
-      if (!str) return '';
-      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      if (str == null) return '';
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function showToast(msg) {
@@ -1820,10 +2278,12 @@
     window.onload = function () {
       updateKinematics();
       selectPart('01');
-      initMissionSelectors();
-      renderMissions();
-      renderTreasureMap();
-      renderSeTeukTopics();
+      const resumed = restoreExam();
+      renderAll();
+      if (resumed) {
+        switchTab('tab-mission');
+        showToast('⚠️ 시험 중에 새로고침했어요. 작성 내용은 그대로 이어지고, 새로고침 횟수가 기록돼요.');
+      }
     };
   </script>
 </body>
